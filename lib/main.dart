@@ -1,9 +1,14 @@
 import 'package:tsm/tools.dart';
 import 'package:tsm/views/sign_login/sign_login_view.dart';
 
-void main() {
-  AppConfig.initApp();
+import 'common/LoginPrefs.dart';
 
+void main() async{
+  AppConfig.initApp();
+  String value= await LoginPrefs.init();// await 关键字必须用在异步方法中 await等待异步方法执行完毕 异步方法必须用变量接收
+  if('ok'==value){
+    runApp(MyApp());
+  }
   Future.delayed(const Duration(milliseconds: 200), () {
     runApp(
       MultiProvider(providers: ProviderCtrl.providers, child: const MyApp()),
@@ -39,7 +44,9 @@ class MyApp extends StatelessWidget {
       navigatorKey: AppUtils.navigatorKey,
       routes: AppRoute.routes,
       initialRoute: SignLoginView.routeName,
-      theme: ThemeUtil.themeData(),
+      theme: ThemeData(
+          visualDensity: VisualDensity.adaptivePlatformDensity,
+      ),
     );
   }
 }

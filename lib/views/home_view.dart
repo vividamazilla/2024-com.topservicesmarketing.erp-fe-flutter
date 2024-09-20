@@ -5,6 +5,8 @@ import 'package:tsm/views/sales_product/sales_product_list_view.dart';
 import 'package:tsm/views/sales_product/upload_goods_view.dart';
 import 'package:tsm/views/statistics/statistics_view.dart';
 
+import '../utils/http/base_request.dart';
+
 class HomeView extends StatefulWidget {
   static const String routeName = "HomeView";
 
@@ -17,7 +19,7 @@ class HomeView extends StatefulWidget {
 class _HomeViewState extends State<HomeView> {
   String address1 = "山姆超市 B區";
   String address2 = "广州市黄埔大道东美林Live天地";
-  List swiperList = [1, 2, 3, 4, 5];
+  List swiperList = [];
   SwiperController sc = SwiperController();
   List<FunctionalItem> functionalAreaList = [
     FunctionalItem(image: Assets.iconsLocationFilled, label: S.current.Clock_in),
@@ -30,6 +32,24 @@ class _HomeViewState extends State<HomeView> {
     TableItem(label: S.current.Recommended_products),
   ];
   int currSwiperIndex = 0;
+  @override
+  void initState() {
+    super.initState();
+    fetchCampaignPhotos(); // 初始化时获取图片
+  }
+
+  Future<void> fetchCampaignPhotos() async {
+    try {
+      final response = await BaseRequest().toGet('/campaign/zone/{reference}/photos');
+      if (response != null && response.data is List) {
+        setState(() {
+          swiperList = (response.data as List).map((item) => item['url']).toList(); // 假设每个图片项都有一个 'url' 字段
+        });
+      }
+    } catch (e) {
+      debugPrint('Failed to fetch campaign photos: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -91,10 +111,17 @@ class _HomeViewState extends State<HomeView> {
                       controller: sc,
                       autoplay: true,
                       onIndexChanged: (i) => setState(() => sc.index = i),
-                      children: swiperList.map((e) {
-                        return Container(
-                          alignment: Alignment.center,
-                          child: Text(sc.index.toString()),
+                      children: swiperList.map((url) {
+                        return Image.network(
+                          url,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          height: 127.w,
+                          loadingBuilder: (context, child, loadingProgress) {
+                            if (loadingProgress == null) return child;
+                            return Center(child: CircularProgressIndicator());
+                          },
+                          errorBuilder: (context, error, stackTrace) => Icon(Icons.error),
                         );
                       }).toList(),
                     ),
@@ -105,17 +132,17 @@ class _HomeViewState extends State<HomeView> {
                     right: 0,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      children: swiperList.asMap().entries.map((e) {
+                      children: List.generate(swiperList.length, (index) {
                         return Container(
                           margin: EdgeInsets.symmetric(horizontal: 3.w),
-                          width: e.key == sc.index ? 16.w : 6.w,
+                          width: index == currSwiperIndex ? 16.w : 6.w,
                           height: 4.w,
                           decoration: BoxDecoration(
-                            color: e.key == sc.index ? Colors.black : const Color(0xff808080),
+                            color: index == currSwiperIndex ? Colors.black : const Color(0xff808080),
                             borderRadius: BorderRadius.circular(13.w),
                           ),
                         );
-                      }).toList(),
+                      }),
                     ),
                   )
                 ],
