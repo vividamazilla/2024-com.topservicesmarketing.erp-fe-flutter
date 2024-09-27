@@ -62,7 +62,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "Salesman": MessageLookupByLibrary.simpleMessage("行銷員"),
         "Selling_price": MessageLookupByLibrary.simpleMessage("銷售价"),
         "Sending_out_number": MessageLookupByLibrary.simpleMessage("送出數"),
-        "Statistics": MessageLookupByLibrary.simpleMessage("統計"),
+        "Statistics": MessageLookupByLibrary.simpleMessage("盤點"),
         "Submit": MessageLookupByLibrary.simpleMessage("提交"),
         "Take_photo": MessageLookupByLibrary.simpleMessage("拍照"),
         "Take_photo_tips": MessageLookupByLibrary.simpleMessage("注：需拍全身照"),
@@ -76,7 +76,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "TodayNoStatistics": MessageLookupByLibrary.simpleMessage("今日还未统计"),
         "Total_price": MessageLookupByLibrary.simpleMessage("*總價"),
         "Total_price2": MessageLookupByLibrary.simpleMessage("总价"),
-        "Upload": MessageLookupByLibrary.simpleMessage("上傳"),
+        "Upload": MessageLookupByLibrary.simpleMessage("贈品記錄"),
         "Upload_goods_for_sale": MessageLookupByLibrary.simpleMessage("上传銷售商品"),
         "Upload_pic_tips":
             MessageLookupByLibrary.simpleMessage("（需将售出产品与赠品/优惠券发一起拍照）"),

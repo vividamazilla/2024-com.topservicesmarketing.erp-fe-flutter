@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:card_swiper/card_swiper.dart';
 import 'package:tsm/tools.dart';
 import 'package:tsm/views/clock_in/clock_in_view.dart';
@@ -5,7 +7,9 @@ import 'package:tsm/views/sales_product/sales_product_list_view.dart';
 import 'package:tsm/views/sales_product/upload_goods_view.dart';
 import 'package:tsm/views/statistics/statistics_view.dart';
 
+import '../model/product.dart';
 import '../utils/http/base_request.dart';
+import '../widgets/bottom_navigation_bar.dart';
 
 class HomeView extends StatefulWidget {
   static const String routeName = "HomeView";
@@ -17,9 +21,10 @@ class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<HomeView> {
-  String address1 = "山姆超市 B區";
-  String address2 = "广州市黄埔大道东美林Live天地";
+  String address1 = "";
+  String address2 = "";
   List swiperList = [];
+  List<Product> productList = [];
   SwiperController sc = SwiperController();
   List<FunctionalItem> functionalAreaList = [
     FunctionalItem(image: Assets.iconsLocationFilled, label: S.current.Clock_in),
@@ -32,22 +37,133 @@ class _HomeViewState extends State<HomeView> {
     TableItem(label: S.current.Recommended_products),
   ];
   int currSwiperIndex = 0;
+
   @override
   void initState() {
     super.initState();
-    fetchCampaignPhotos(); // 初始化时获取图片
+    fetchStoredAddresses(); // 初始化时获取数据
+    fetchCampaignPhotos();
+    fetchProducts();
   }
 
+  Future<void> fetchStoredAddresses() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    setState(() {
+      // 获取存储的 JSON 字符串
+      String? campaignJson = prefs.getString('campaign_data'); // 获取 campaign 的数据
+      String? storeJson = prefs.getString('store_data'); // 获取 store 的数据
+
+      // 检查并解析 JSON 字符串为 Map
+      Map<String, dynamic>? campaign = campaignJson != null ? jsonDecode(campaignJson) as Map<String, dynamic> : null;
+      Map<String, dynamic>? store = storeJson != null ? jsonDecode(storeJson) as Map<String, dynamic> : null;
+
+      // 从解析后的对象中提取数据
+      address1 = campaign?['name'] ?? "默认地址1"; // 提取 campaign 的 name
+      address2 = store?['addressLine'] ?? "默认地址2"; // 提取 store 的 addressLine
+    });
+  }
+
+
   Future<void> fetchCampaignPhotos() async {
+    final prefs = await SharedPreferences.getInstance();
+    String reference = '';
+
+    // 获取存储的 JSON 字符串
+    String? campaignZoneJson = prefs.getString('campaignZone_data');
+    // 检查并解析 JSON 字符串为 Map
+    Map<String, dynamic>? campaignZone;
+
     try {
-      final response = await BaseRequest().toGet('/campaign/zone/{reference}/photos');
-      if (response != null && response.data is List) {
-        setState(() {
-          swiperList = (response.data as List).map((item) => item['url']).toList(); // 假设每个图片项都有一个 'url' 字段
-        });
+      if (campaignZoneJson != null) {
+        campaignZone = jsonDecode(campaignZoneJson) as Map<String, dynamic>;
+        reference = campaignZone['reference'] ?? ''; // 提取 store 的 reference
+      } else {
+        debugPrint('No campaignZone_data found in SharedPreferences.');
+        return; // 如果没有找到数据，直接返回
+      }
+    } catch (e) {
+      debugPrint('Failed to parse campaignZone_data: $e');
+      return; // 如果解析失败，直接返回
+    }
+
+    try {
+      // 第一次请求获取照片列表
+      final response1 = await BaseRequest().toGet('/campaign/zone/$reference/photos');
+
+      if (response1 != null && response1.data is List) {
+        // 清空 swiperList 以避免重复数据
+        swiperList.clear();
+
+        // 从第一个请求中提取 reference 列表，并转换为 List<String>
+        List<String> referenceList = (response1.data as List<dynamic>)
+            .map((item) => item['reference'] as String)
+            .toList();
+
+        // 组合 reference 列表并进行第二次请求
+        for (String photoReference in referenceList) {
+          final response2 = await BaseRequest().toGet('/misc/extern/asset/$photoReference');
+
+          if (response2 != null && response2.data is Uint8List) {
+            // 假设 response2.data 是 Uint8List 类型的图片数据流
+            setState(() {
+              swiperList.add(response2.data); // 将图片数据流添加到 swiperList 中
+            });
+          } else {
+            debugPrint('No valid data found for reference: $photoReference');
+          }
+        }
+      } else {
+        debugPrint('Response1 does not contain a valid list of photos.');
       }
     } catch (e) {
       debugPrint('Failed to fetch campaign photos: $e');
+    }
+  }
+
+  Future<void> fetchProducts() async {
+    final prefs = await SharedPreferences.getInstance();
+    String reference = '';
+
+    // 获取存储的 JSON 字符串
+    String? campaignZoneJson = prefs.getString('campaignZone_data');
+    Map<String, dynamic>? campaignZone;
+
+    try {
+      if (campaignZoneJson != null) {
+        campaignZone = jsonDecode(campaignZoneJson) as Map<String, dynamic>;
+        //reference = campaignZone['reference'] ?? ''; // 提取 store 的 reference
+        reference = '9d0a9c70-ffce-11ee-8873-acde48001122'; // 这里是硬编码的参考，按需修改
+      } else {
+        debugPrint('No campaignZone_data found in SharedPreferences.');
+        return; // 如果没有找到数据，直接返回
+      }
+    } catch (e) {
+      debugPrint('Failed to parse campaignZone_data: $e');
+      return; // 如果解析失败，直接返回
+    }
+
+    try {
+      // 第一次请求获取商品列表
+      final response = await BaseRequest().toGet('/campaign/$reference/products');
+
+      if (response != null && response.data is List) {
+        // 清空之前的产品列表以避免重复数据
+        productList.clear(); // 确保你已经在类中定义了 productList
+
+        // 从 API 响应中解析产品列表
+        productList = (response.data as List)
+            .map((item) => Product.fromJson(item)) // 确保你实现了 fromJson 方法
+            .toList();
+
+        // 更新 UI 状态
+        setState(() {}); // 更新 UI 以反映新的产品列表
+
+      } else {
+        debugPrint('Unexpected response structure: ${response?.data}');
+      }
+    } catch (e) {
+      debugPrint('Failed to fetch products: $e');
     }
   }
 
@@ -56,6 +172,7 @@ class _HomeViewState extends State<HomeView> {
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start, // 使子组件左对齐
           children: [
             buildHeaderBackgroundWidget(),
             buildFunctionalAreaWidget(),
@@ -71,7 +188,6 @@ class _HomeViewState extends State<HomeView> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 15.w),
       alignment: Alignment.centerLeft,
-      // height: 330.w,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
@@ -84,7 +200,6 @@ class _HomeViewState extends State<HomeView> {
       ),
       child: SafeArea(
         child: Column(
-          // crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
               child: ListTile(
@@ -110,18 +225,15 @@ class _HomeViewState extends State<HomeView> {
                     child: Swiper.children(
                       controller: sc,
                       autoplay: true,
-                      onIndexChanged: (i) => setState(() => sc.index = i),
+                      onIndexChanged: (i) => setState(() => currSwiperIndex = i),
                       children: swiperList.map((url) {
-                        return Image.network(
-                          url,
+                        return FadeInImage.assetNetwork(
+                          placeholder: 'assets/loading.gif', // 占位图
+                          image: url,
                           fit: BoxFit.cover,
                           width: double.infinity,
                           height: 127.w,
-                          loadingBuilder: (context, child, loadingProgress) {
-                            if (loadingProgress == null) return child;
-                            return Center(child: CircularProgressIndicator());
-                          },
-                          errorBuilder: (context, error, stackTrace) => Icon(Icons.error),
+                          imageErrorBuilder: (context, error, stackTrace) => Icon(Icons.error),
                         );
                       }).toList(),
                     ),
@@ -144,7 +256,7 @@ class _HomeViewState extends State<HomeView> {
                         );
                       }),
                     ),
-                  )
+                  ),
                 ],
               ),
             ),
@@ -160,7 +272,7 @@ class _HomeViewState extends State<HomeView> {
                   const Icon(Icons.notifications, color: Color(0xffFFE351)),
                   Container(margin: EdgeInsets.only(left: 9.w), child: Text(S.current.Clock_in_tips_no)),
                   const Spacer(),
-                  Text(S.current.More_notifications, style: const TextStyle(color: Color(0xff8E919F)))
+                  Text(S.current.More_notifications, style: const TextStyle(color: Color(0xff8E919F))),
                 ],
               ),
             ),
@@ -169,6 +281,7 @@ class _HomeViewState extends State<HomeView> {
       ),
     );
   }
+
 
   Widget buildFunctionalAreaWidget() {
     return Container(
@@ -279,10 +392,10 @@ class _HomeViewState extends State<HomeView> {
     return Container(
       margin: EdgeInsets.only(top: 20.w),
       child: Column(
-        children: List.generate(50, (index) {
-          //todo product detail
+        children: List.generate(productList.length, (index) {
+          final product = productList[index]; // 获取当前产品
           return GestureDetector(
-            onTap: () => product(index),
+            //onTap: () => productDetail(product), // 点击时查看产品详细信息
             child: Container(
               margin: EdgeInsets.only(bottom: 12.w),
               padding: EdgeInsets.all(12.w),
@@ -295,41 +408,50 @@ class _HomeViewState extends State<HomeView> {
                 children: [
                   Container(
                     margin: EdgeInsets.only(right: 12.w),
-                    child: Image.asset(Assets.images404, width: 88.w, height: 94.w),
+                    child: Image.network(
+                      product.photo, // 使用网络图片
+                      width: 88.w,
+                      height: 94.w,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Image.asset(Assets.images404, width: 88.w, height: 94.w); // 如果加载失败，显示默认图片
+                      },
+                    ),
                   ),
                   Expanded(
-                    child: Container(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "瑞士莲软心白巧克力分享装分享装200g",
-                            style: const TextStyle(color: Color(0xff444650)),
-                          ),
-                          SizedBox(height: 28.w),
-                          Row(
-                            children: [
-                              Text(
-                                "\$$index",
-                                style: TextStyle(
-                                    color: const Color(0xff444650), fontWeight: FontWeight.w500, fontSize: 14.sp),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          product.name, // 动态显示产品名称
+                          style: const TextStyle(color: Color(0xff444650)),
+                        ),
+                        SizedBox(height: 28.w),
+                        Row(
+                          children: [
+                            Text(
+                              "\$${product.price.toStringAsFixed(2)}", // 动态显示价格
+                              style: TextStyle(
+                                color: const Color(0xff444650),
+                                fontWeight: FontWeight.w500,
+                                fontSize: 14.sp,
                               ),
-                              const Spacer(),
-                              const Icon(Icons.add_circle_sharp, color: Color(0xffFFE351))
-                            ],
-                          )
-                        ],
-                      ),
+                            ),
+                            const Spacer(),
+                            const Icon(Icons.add_circle_sharp, color: Color(0xffFFE351)),
+                          ],
+                        )
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
           );
-        }).toList(),
+        }),
       ),
     );
   }
+
 
   selectProductTab(int index) {
     for (var i in tableList) {
