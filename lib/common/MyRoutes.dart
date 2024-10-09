@@ -30,19 +30,20 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
   }
   return MaterialPageRoute(
       builder: (BuildContext context) => Container(
-        child: Text('404'),
-      ));
+            child: Text('404'),
+          ));
 }
 
 String routeBeforeHook(RouteSettings settings) {
-  if(checkToken()==false){
+  if (checkToken() == false) {
     return 'login';
-  }else{
+  } else {
     return settings.name!;
   }
 }
+
 bool checkToken() {
-  String token = LoginPrefs.getToken()??'';
+  String token = LoginPrefs.getToken() ?? '';
   if ('' != token) return true;
   return false;
 }

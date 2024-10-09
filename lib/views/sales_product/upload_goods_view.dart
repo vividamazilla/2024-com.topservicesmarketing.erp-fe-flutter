@@ -68,7 +68,8 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
   Widget buildProductDetail() {
     return Container(
       margin: EdgeInsets.all(16.w),
-      padding: EdgeInsets.only(left: 14.w, right: 16.w, top: 19.w, bottom: 21.w),
+      padding:
+          EdgeInsets.only(left: 14.w, right: 16.w, top: 19.w, bottom: 21.w),
       decoration: BoxDecoration(
         color: const Color(0xffF7F7F7),
         borderRadius: BorderRadius.circular(8.w),
@@ -82,7 +83,10 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
               margin: EdgeInsets.only(bottom: 12.w),
               child: Text(
                 S.current.Product_detail,
-                style: TextStyle(color: const Color(0xff3F3F3F), fontSize: 16.sp, fontWeight: FontWeight.w500),
+                style: TextStyle(
+                    color: const Color(0xff3F3F3F),
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w500),
               ),
             ),
             Container(
@@ -92,7 +96,10 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
                 children: [
                   Text(S.current.Sale_time),
                   Row(
-                    children: [Text(S.current.Please_select), const Icon(Icons.keyboard_arrow_down)],
+                    children: [
+                      Text(S.current.Please_select),
+                      const Icon(Icons.keyboard_arrow_down)
+                    ],
                   ),
                 ],
               ),
@@ -104,7 +111,10 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
                 children: [
                   Text(S.current.Sale_product),
                   Row(
-                    children: [Text(S.current.Please_select), const Icon(Icons.keyboard_arrow_down)],
+                    children: [
+                      Text(S.current.Please_select),
+                      const Icon(Icons.keyboard_arrow_down)
+                    ],
                   ),
                 ],
               ),
@@ -146,7 +156,10 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
                 children: [
                   Text(S.current.Giveaway),
                   Row(
-                    children: [Text(S.current.Please_select), const Icon(Icons.keyboard_arrow_down)],
+                    children: [
+                      Text(S.current.Please_select),
+                      const Icon(Icons.keyboard_arrow_down)
+                    ],
                   ),
                 ],
               ),
@@ -158,7 +171,10 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
                 children: [
                   Text(S.current.Use_coupons),
                   Row(
-                    children: [Text(S.current.Please_select), const Icon(Icons.keyboard_arrow_down)],
+                    children: [
+                      Text(S.current.Please_select),
+                      const Icon(Icons.keyboard_arrow_down)
+                    ],
                   ),
                 ],
               ),
@@ -171,7 +187,8 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
 
   Widget buildUploadPicWidget() {
     return Container(
-      padding: EdgeInsets.only(left: 14.w, top: 23.w, right: 14.w, bottom: 18.w),
+      padding:
+          EdgeInsets.only(left: 14.w, top: 23.w, right: 14.w, bottom: 18.w),
       decoration: BoxDecoration(
         color: const Color(0xffF7F7F7),
         borderRadius: BorderRadius.circular(8.w),
@@ -187,7 +204,9 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
                 Container(
                   width: 92.w,
                   height: 92.w,
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8.w)),
+                  decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8.w)),
                   child: const Icon(Icons.add),
                 ),
               ],

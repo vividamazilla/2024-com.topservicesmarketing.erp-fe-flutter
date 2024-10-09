@@ -45,7 +45,8 @@ class ScreenUtil {
     _uiHeightPx = standardHeight;
 
     // _mediaQueryData = MediaQueryData.fromWindow(window);
-    _mediaQueryData = MediaQueryData.fromView(PlatformDispatcher.instance.views.first);
+    _mediaQueryData =
+        MediaQueryData.fromView(PlatformDispatcher.instance.views.first);
     _screenWidth = _mediaQueryData?.size.width;
     _screenHeight = _mediaQueryData?.size.height;
 
@@ -91,9 +92,14 @@ class ScreenUtil {
 
   static double setHeight(num size) => size * scaleHeight;
 
-  static double setSp(num size, {bool allowFontScalingSelf = false}) => allowFontScalingSelf == false
-      ? (_allowFontScaling! ? (size * scaleText) : ((size * scaleText) / _textScaleFactor!))
-      : (allowFontScalingSelf ? (size * scaleText) : ((size * scaleText) / _textScaleFactor!));
+  static double setSp(num size, {bool allowFontScalingSelf = false}) =>
+      allowFontScalingSelf == false
+          ? (_allowFontScaling!
+              ? (size * scaleText)
+              : ((size * scaleText) / _textScaleFactor!))
+          : (allowFontScalingSelf
+              ? (size * scaleText)
+              : ((size * scaleText) / _textScaleFactor!));
 
   static num setWidthPercent(num percent) => (_screenWidth! * percent) / 100;
 

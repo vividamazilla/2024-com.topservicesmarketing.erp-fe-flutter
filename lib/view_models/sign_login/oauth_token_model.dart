@@ -37,7 +37,9 @@ class OauthTokenRequest {
       // ToastUtil.showBottomToast("Login Success");
       return otm;
     } else if (res?.statusCode == 400) {
-      ToastUtil.showBottomToast(res?.data["error"] == "invalid_grant" ? "用戶ID或密碼不正確" : res?.data["error"]);
+      ToastUtil.showBottomToast(res?.data["error"] == "invalid_grant"
+          ? "用戶ID或密碼不正確"
+          : res?.data["error"]);
       return null;
     }
     return null;
@@ -54,13 +56,18 @@ class OauthTokenRequest {
     return null;
   }
 
-  static Future<OauthTokenModel?> userLoginByCode(String dialCode, String phone, String code) async {
+  static Future<OauthTokenModel?> userLoginByCode(
+      String dialCode, String phone, String code) async {
     debugPrint("dialCode-------------------->${dialCode}");
     debugPrint("phone-------------------->${phone}");
     debugPrint("code-------------------->${code}");
     Response? res = await BaseRequest().toPost(
       "/oauth/token",
-      data: {"grant_type": "password", "username": "$dialCode$phone", "password": code},
+      data: {
+        "grant_type": "password",
+        "username": "$dialCode$phone",
+        "password": code
+      },
       options: Options(
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",

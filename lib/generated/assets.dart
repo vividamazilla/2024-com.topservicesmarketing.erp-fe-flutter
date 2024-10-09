@@ -2,8 +2,10 @@
 class Assets {
   Assets._();
 
-  static const String iconsArrowBigUpLinesFilled = 'assets/icons/arrow_big_up_lines_filled.png';
-  static const String iconsCalculatorFilled = 'assets/icons/calculator_filled.png';
+  static const String iconsArrowBigUpLinesFilled =
+      'assets/icons/arrow_big_up_lines_filled.png';
+  static const String iconsCalculatorFilled =
+      'assets/icons/calculator_filled.png';
   static const String iconsLocationFilled = 'assets/icons/location_filled.png';
   static const String iconsTest = 'assets/icons/test.png';
   static const String images404 = 'assets/images/404.jpg';

@@ -1,93 +1,40 @@
 import 'package:flutter/material.dart';
-import 'package:tsm/app_route.dart'; // 确保 routes 已配置
-import 'package:tsm/views/home_view.dart'; // 导入你的页面
-import 'package:tsm/views/sales_product/upload_goods_view.dart';
-import 'package:tsm/views/statistics/statistics_view.dart';
-import 'package:tsm/views/statistics/taste_check_view.dart';
 
-class BottomNavigationBarWidget extends StatelessWidget {
+class BottomNavBar extends StatelessWidget {
   final int currentIndex;
-  final Function(int) onTabTapped;
+  final Function(int) onTap;
 
-  const BottomNavigationBarWidget({
-    Key? key,
-    required this.currentIndex,
-    required this.onTabTapped,
-  }) : super(key: key);
+  BottomNavBar({required this.currentIndex, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return BottomNavigationBar(
+      onTap: onTap,
       currentIndex: currentIndex,
-      onTap: onTabTapped, // 切换页面的逻辑
-      selectedItemColor: Colors.black,
-      unselectedItemColor: Colors.black54,
-      showSelectedLabels: true,
-      showUnselectedLabels: true,
-      items: const [
+      backgroundColor: Colors.grey[200], // 设置底部导航栏背景颜色为灰色
+      selectedItemColor: Colors.black, // 设置选中的项目字体颜色为黑色
+      unselectedItemColor: Colors.black54, // 设置未选中的项目字体颜色为稍微淡一点的黑色
+      showSelectedLabels: true, // 始终显示选中项文字
+      showUnselectedLabels: true, // 始终显示未选中项文字
+      type: BottomNavigationBarType.fixed, // 去除动画效果
+      items: [
         BottomNavigationBarItem(
-          icon: Icon(Icons.home),
-          label: '首页',
+          icon: Icon(Icons.dashboard), // 首页图标
+          label: "首页",
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.category),
-          label: '商品目录',
+          icon: Icon(Icons.list_alt), // 分类图标
+          label: "商品目录",
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.notifications),
-          label: '统计',
+          icon: Icon(Icons.notifications), // 消息通知图标
+          label: "消息通知",
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.person),
-          label: '口味检查',
+          icon: Icon(Icons.account_circle), // 我的图标
+          label: "我的",
         ),
       ],
     );
   }
-}
-
-class MyApp extends StatefulWidget {
-  const MyApp({super.key});
-
-  @override
-  _MyAppState createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
-  int _currentIndex = 0;
-
-  // 页面列表，直接传入页面实例，而不是 Navigator
-  final List<Widget> _pages = [
-    HomeView(), // 首页
-    UploadGoodsView(), // 商品目录
-    StatisticsView(), // 统计
-    TasteCheckView(), // 口味检查
-  ];
-
-  void _onTabTapped(int index) {
-    setState(() {
-      _currentIndex = index; // 更新当前索引
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _pages,
-      ), // 使用 IndexedStack 保留页面状态
-      bottomNavigationBar: BottomNavigationBarWidget(
-        currentIndex: _currentIndex,
-        onTabTapped: _onTabTapped,
-      ),
-    );
-  }
-}
-
-void main() {
-  runApp(MaterialApp(
-    home: const MyApp(),
-    routes: AppRoute.routes, // 确保使用正确的路由配置
-  ));
 }

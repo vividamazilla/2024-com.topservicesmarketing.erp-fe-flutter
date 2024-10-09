@@ -56,8 +56,8 @@ class _SignLoginViewState extends State<SignLoginView> {
                   Container(
                     margin: EdgeInsets.only(top: 53.w),
                     alignment: Alignment.center,
-                    child: Image.asset(
-                        Assets.imagesLogo, width: 121.w, height: 66.w),
+                    child: Image.asset(Assets.imagesLogo,
+                        width: 121.w, height: 66.w),
                   ),
                   Container(
                     alignment: Alignment.center,
@@ -69,8 +69,10 @@ class _SignLoginViewState extends State<SignLoginView> {
                     ),
                   ),
                   Container(
-                    margin: EdgeInsets.only(left: 14.w, top: 21.w + 33.w, bottom: 9.w),
-                    child: Text(S.current.Email, style: TextStyle(fontSize: 16.sp)),
+                    margin: EdgeInsets.only(
+                        left: 14.w, top: 21.w + 33.w, bottom: 9.w),
+                    child: Text(S.current.Email,
+                        style: TextStyle(fontSize: 16.sp)),
                   ),
                   Container(
                     decoration: BoxDecoration(
@@ -87,7 +89,8 @@ class _SignLoginViewState extends State<SignLoginView> {
                   ),
                   Container(
                     margin: EdgeInsets.only(left: 14.w, top: 21.w, bottom: 9.w),
-                    child: Text(S.current.Password, style: TextStyle(fontSize: 16.sp)),
+                    child: Text(S.current.Password,
+                        style: TextStyle(fontSize: 16.sp)),
                   ),
                   Container(
                     decoration: BoxDecoration(
@@ -105,7 +108,8 @@ class _SignLoginViewState extends State<SignLoginView> {
                   Container(
                     alignment: Alignment.centerRight,
                     margin: EdgeInsets.only(right: 7.w, top: 7.w),
-                    child: Text(S.current.Forgot_your_password, style: const TextStyle(color: Color(0xffA4A4A4))),
+                    child: Text(S.current.Forgot_your_password,
+                        style: const TextStyle(color: Color(0xffA4A4A4))),
                   ),
                   Container(
                     margin: EdgeInsets.only(top: 34.w),
@@ -113,7 +117,8 @@ class _SignLoginViewState extends State<SignLoginView> {
                     child: TextButton(
                       style: TextButton.styleFrom(),
                       onPressed: checkValueNotNull() ? () => login() : null,
-                      child: Text(S.current.Login, style: TextStyle(fontSize: 16.sp)),
+                      child: Text(S.current.Login,
+                          style: TextStyle(fontSize: 16.sp)),
                     ),
                   )
                 ],
@@ -125,7 +130,8 @@ class _SignLoginViewState extends State<SignLoginView> {
     );
   }
 
-  bool checkValueNotNull() => accountC.text.isNotEmpty && passwordC.text.isNotEmpty;
+  bool checkValueNotNull() =>
+      accountC.text.isNotEmpty && passwordC.text.isNotEmpty;
 
   login() async {
     if (checkValueNotNull()) {
@@ -155,7 +161,8 @@ class _SignLoginViewState extends State<SignLoginView> {
           final response = await BaseRequest().toGet('/staff/roster');
           debugPrint('Roster Response: ${response?.data}');
 
-          Map<String, dynamic>? responseData = response?.data as Map<String, dynamic>?;
+          Map<String, dynamic>? responseData =
+              response?.data as Map<String, dynamic>?;
           if (responseData != null && responseData.containsKey('campaign')) {
             await saveCampaignData(responseData, prefs); // 封装存储逻辑
             debugPrint('Saved campaign data: ${responseData['campaign']}');
@@ -182,7 +189,8 @@ class _SignLoginViewState extends State<SignLoginView> {
     }
   }
 
-  Future<void> saveCampaignData(Map<String, dynamic> responseData, SharedPreferences prefs) async {
+  Future<void> saveCampaignData(
+      Map<String, dynamic> responseData, SharedPreferences prefs) async {
     String campaignJson = jsonEncode(responseData['campaign']);
     await prefs.setString('campaign_data', campaignJson);
 
@@ -200,10 +208,9 @@ class _SignLoginViewState extends State<SignLoginView> {
     }
 
     if (responseData['campaignZone'].containsKey('storeZone')) {
-      String storeZoneJson = jsonEncode(responseData['campaignZone']['storeZone']);
+      String storeZoneJson =
+          jsonEncode(responseData['campaignZone']['storeZone']);
       await prefs.setString('storeZone_data', storeZoneJson);
     }
-
   }
-
 }

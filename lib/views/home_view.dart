@@ -3,13 +3,21 @@ import 'dart:convert';
 import 'package:card_swiper/card_swiper.dart';
 import 'package:tsm/tools.dart';
 import 'package:tsm/views/clock_in/clock_in_view.dart';
+import 'package:tsm/views/sales_product/product_catalog_view.dart';
 import 'package:tsm/views/sales_product/sales_product_list_view.dart';
 import 'package:tsm/views/sales_product/upload_goods_view.dart';
+import 'package:tsm/views/sign_login/my_page_view.dart';
+import 'package:tsm/views/statistics/gift_inventory_view.dart';
+import 'package:tsm/views/statistics/product_take_stock_view.dart';
 import 'package:tsm/views/statistics/statistics_view.dart';
+import 'package:tsm/views/statistics/take_stock_view.dart';
+import 'package:tsm/views/statistics/taste_check_view.dart';
 
 import '../model/product.dart';
 import '../utils/http/base_request.dart';
 import '../widgets/bottom_navigation_bar.dart';
+import 'clock_in/clock_record_view.dart';
+import 'clock_in/photos_clock_in_view.dart';
 
 class HomeView extends StatefulWidget {
   static const String routeName = "HomeView";
@@ -37,6 +45,20 @@ class _HomeViewState extends State<HomeView> {
     TableItem(label: S.current.Recommended_products),
   ];
   int currSwiperIndex = 0;
+  int _currentIndex = 0;
+
+  final List<Widget> _pages = [
+    HomeView(),
+    SalesProductListView(),
+    ClockInView(),
+    StatisticsView(),
+  ];
+
+  void _onTabTapped(int index) {
+    setState(() {
+      _currentIndex = index; // 更新当前索引
+    });
+  }
 
   @override
   void initState() {
@@ -63,7 +85,6 @@ class _HomeViewState extends State<HomeView> {
       address2 = store?['addressLine'] ?? "默认地址2"; // 提取 store 的 addressLine
     });
   }
-
 
   Future<void> fetchCampaignPhotos() async {
     final prefs = await SharedPreferences.getInstance();
@@ -170,16 +191,29 @@ class _HomeViewState extends State<HomeView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start, // 使子组件左对齐
-          children: [
-            buildHeaderBackgroundWidget(),
-            buildFunctionalAreaWidget(),
-            buildMapWidget(),
-            buildProductTable(),
-          ],
-        ),
+      body: IndexedStack(
+        index: _currentIndex, // 使用 IndexedStack 以保持子组件状态
+        children: [
+          SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start, // 使子组件左对齐
+              children: [
+                buildHeaderBackgroundWidget(),
+                buildFunctionalAreaWidget(),
+                buildMapWidget(),
+                buildProductTable(),
+              ],
+            ),
+          ),
+          ProductCatalogView(),
+          ProductTakeStockView(),
+          MyPageView(),
+          // 根据你的实际需求添加更多页面
+        ],
+      ),
+      bottomNavigationBar: BottomNavBar(
+        currentIndex: _currentIndex,
+        onTap: _onTabTapped,
       ),
     );
   }
@@ -334,7 +368,7 @@ class _HomeViewState extends State<HomeView> {
           Row(
             children: List.generate(
               tableList.length,
-              (index) {
+                  (index) {
                 return GestureDetector(
                   onTap: () => selectProductTab(index),
                   child: Container(
@@ -465,11 +499,11 @@ class _HomeViewState extends State<HomeView> {
 
   functionalAreaOnTap(MapEntry<int, FunctionalItem> i) {
     if (i.key == 0) {
-      Navigator.pushNamed(context, ClockInView.routeName);
+      Navigator.pushNamed(context, ProductCatalogView.routeName);
     } else if (i.key == 1) {
       Navigator.pushNamed(context, UploadGoodsView.routeName);
     } else if (i.key == 2) {
-      Navigator.pushNamed(context, StatisticsView.routeName);
+      Navigator.pushNamed(context, MyPageView.routeName);
     }
   }
 

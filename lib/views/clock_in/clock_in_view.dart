@@ -38,7 +38,8 @@ class _ClockInViewState extends State<ClockInView> {
             buildContent(),
             buildMapWidget(),
             Container(
-              margin: EdgeInsets.only(left: 16.w, right: 16.w, top: 30.w, bottom: 21.w),
+              margin: EdgeInsets.only(
+                  left: 16.w, right: 16.w, top: 30.w, bottom: 21.w),
               width: double.infinity,
               child: TextButton(
                 onPressed: () => checkRecord(),
@@ -83,9 +84,11 @@ class _ClockInViewState extends State<ClockInView> {
         children: [
           Row(
             children: [
-              Icon(Icons.access_time_outlined, color: const Color(0xffFFE351), size: 16.w),
+              Icon(Icons.access_time_outlined,
+                  color: const Color(0xffFFE351), size: 16.w),
               SizedBox(width: 4.w),
-              Text(clockInTime, style: const TextStyle(color: Color(0xff626B74))),
+              Text(clockInTime,
+                  style: const TextStyle(color: Color(0xff626B74))),
             ],
           ),
           Container(
@@ -94,9 +97,11 @@ class _ClockInViewState extends State<ClockInView> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Icon(Icons.location_on_outlined, color: const Color(0xffFFE351), size: 16.w),
+                Icon(Icons.location_on_outlined,
+                    color: const Color(0xffFFE351), size: 16.w),
                 SizedBox(width: 4.w),
-                Text(targetAddress, style: const TextStyle(color: Color(0xff626B74))),
+                Text(targetAddress,
+                    style: const TextStyle(color: Color(0xff626B74))),
               ],
             ),
           ),
@@ -105,9 +110,13 @@ class _ClockInViewState extends State<ClockInView> {
               return Expanded(
                 child: Container(
                   padding: EdgeInsets.only(top: 16.w, bottom: 16.w, left: 16.w),
-                  margin: EdgeInsets.only(right: index == 0 ? 7.5.w : 0, left: index == 1 ? 7.5.w : 0),
+                  margin: EdgeInsets.only(
+                      right: index == 0 ? 7.5.w : 0,
+                      left: index == 1 ? 7.5.w : 0),
                   decoration: BoxDecoration(
-                    color: !clockList[index].isComplete ? const Color(0xffF8F8F8) : null,
+                    color: !clockList[index].isComplete
+                        ? const Color(0xffF8F8F8)
+                        : null,
                     gradient: clockList[index].isComplete
                         ? const LinearGradient(
                             colors: [Color(0xfffcebbd), Color(0xffFFFFFF)],
@@ -117,7 +126,9 @@ class _ClockInViewState extends State<ClockInView> {
                           )
                         : null,
                     border: Border.all(
-                      color: clockList[index].isComplete ? const Color(0xffFFEA7D) : const Color(0xffEFEFEF),
+                      color: clockList[index].isComplete
+                          ? const Color(0xffFFEA7D)
+                          : const Color(0xffEFEFEF),
                     ),
                     borderRadius: BorderRadius.circular(6.w),
                   ),
@@ -128,13 +139,19 @@ class _ClockInViewState extends State<ClockInView> {
                       Row(
                         children: [
                           Icon(
-                            clockList[index].isComplete ? Icons.check_circle : Icons.cancel,
-                            color: clockList[index].isComplete ? const Color(0xffFFE351) : const Color(0xffDEDEDE),
+                            clockList[index].isComplete
+                                ? Icons.check_circle
+                                : Icons.cancel,
+                            color: clockList[index].isComplete
+                                ? const Color(0xffFFE351)
+                                : const Color(0xffDEDEDE),
                             size: 16.w,
                           ),
                           SizedBox(height: 8.w),
                           Text(
-                            clockList[index].isComplete ? "2:58PM${S.current.Clock_in}" : S.current.Not_clocking_in,
+                            clockList[index].isComplete
+                                ? "2:58PM${S.current.Clock_in}"
+                                : S.current.Not_clocking_in,
                             style: TextStyle(fontSize: 12.sp),
                           ),
                         ],
@@ -153,13 +170,17 @@ class _ClockInViewState extends State<ClockInView> {
               height: 188.w,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: RadialGradient(colors: [Color(0xffFFF3B2), Color(0xffFFD951)], stops: [0.4, 1]),
+                gradient: RadialGradient(
+                    colors: [Color(0xffFFF3B2), Color(0xffFFD951)],
+                    stops: [0.4, 1]),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text("上班打卡", style: TextStyle(fontSize: 28.sp, fontWeight: FontWeight.w600)),
+                  Text("上班打卡",
+                      style: TextStyle(
+                          fontSize: 28.sp, fontWeight: FontWeight.w600)),
                   Text("02:58:00", style: TextStyle(fontSize: 16.sp)),
                 ],
               ),

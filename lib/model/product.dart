@@ -4,6 +4,7 @@ class Product {
   final String photo;
   final double price;
   final String stockStatus;
+  //final String id; // 添加 id 属性
 
   Product({
     required this.reference,
@@ -11,6 +12,7 @@ class Product {
     required this.photo,
     required this.price,
     required this.stockStatus,
+    //required this.id, // 在构造函数中添加 id
   });
 
   factory Product.fromJson(Map<String, dynamic> json) {
@@ -20,6 +22,7 @@ class Product {
       photo: json['photo'] as String,
       price: json['price'] as double,
       stockStatus: json['stockStatus'] as String,
+      //id: json['id'].toString(), // 从 JSON 中解析 id
     );
   }
 }

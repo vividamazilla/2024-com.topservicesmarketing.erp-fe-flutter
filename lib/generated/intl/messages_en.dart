@@ -52,6 +52,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "Please_select": MessageLookupByLibrary.simpleMessage("請選擇"),
         "Product_Take_stock": MessageLookupByLibrary.simpleMessage("商品盤點"),
         "Product_detail": MessageLookupByLibrary.simpleMessage("產品詳情"),
+        "Product_Catalog": MessageLookupByLibrary.simpleMessage("商品目录"),
         "Recommended_products": MessageLookupByLibrary.simpleMessage("推薦商品"),
         "Remainder": MessageLookupByLibrary.simpleMessage("餘數"),
         "Retail_price": MessageLookupByLibrary.simpleMessage("*零售價"),

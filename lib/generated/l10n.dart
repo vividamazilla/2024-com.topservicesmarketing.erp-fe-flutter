@@ -133,7 +133,7 @@ class S {
   /// `上傳`
   String get Upload {
     return Intl.message(
-      '上傳',
+      '贈品記錄',
       name: 'Upload',
       desc: '',
       args: [],
@@ -143,7 +143,7 @@ class S {
   /// `統計`
   String get Statistics {
     return Intl.message(
-      '統計',
+      '盤點',
       name: 'Statistics',
       desc: '',
       args: [],
@@ -315,6 +315,15 @@ class S {
     return Intl.message(
       '產品詳情',
       name: 'Product_detail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  String get Product_Catalog {
+    return Intl.message(
+      '商品目录',
+      name: 'Product_Catalog',
       desc: '',
       args: [],
     );

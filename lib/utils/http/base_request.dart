@@ -23,7 +23,8 @@ class BaseRequest {
       ),
     );
 
-    (dio.httpClientAdapter as DefaultHttpClientAdapter).onHttpClientCreate = (client) {
+    (dio.httpClientAdapter as DefaultHttpClientAdapter).onHttpClientCreate =
+        (client) {
       client.badCertificateCallback = (cert, host, port) => true;
       return null;
     };
@@ -39,7 +40,8 @@ class BaseRequest {
     } else {
       String username = '26112adb-de6c-4949-99a2-aba0b3cda040';
       String password = '4edfe0dd-f86d-4e32-a2c7-5b1e6d47547f';
-      String basicAuth = 'Basic ${base64Encode(utf8.encode('$username:$password'))}';
+      String basicAuth =
+          'Basic ${base64Encode(utf8.encode('$username:$password'))}';
       dio.options.headers['Authorization'] = basicAuth;
     }
   }
@@ -53,7 +55,8 @@ class BaseRequest {
   void interceptor() {
     dio.interceptors.add(
       InterceptorsWrapper(
-        onRequest: (RequestOptions options, RequestInterceptorHandler handler) async {
+        onRequest:
+            (RequestOptions options, RequestInterceptorHandler handler) async {
           await updateAuthorizationHeader();
           logRequest(options);
           handler.next(options);
@@ -61,7 +64,8 @@ class BaseRequest {
             ToastUtil.showCustomLoadingToast(seconds: 20, clickClose: false);
           }
         },
-        onResponse: (Response response, ResponseInterceptorHandler handler) async {
+        onResponse:
+            (Response response, ResponseInterceptorHandler handler) async {
           logResponse(response);
           handler.next(response);
           ToastUtil.closeLoading();
@@ -111,11 +115,11 @@ class BaseRequest {
   }
 
   Future<Response?> toGet(
-      url, {
-        Map<String, dynamic>? parameters,
-        Options? options,
-        bool isShowLoading = false,
-      }) async {
+    url, {
+    Map<String, dynamic>? parameters,
+    Options? options,
+    bool isShowLoading = false,
+  }) async {
     this.isShowLoading = isShowLoading;
     await updateAuthorizationHeader(); // 更新请求头
     try {
@@ -131,12 +135,12 @@ class BaseRequest {
   }
 
   Future<Response?> toPost(
-      url, {
-        data,
-        Map<String, dynamic>? parameters,
-        Options? options,
-        bool isShowLoading = false,
-      }) async {
+    url, {
+    data,
+    Map<String, dynamic>? parameters,
+    Options? options,
+    bool isShowLoading = false,
+  }) async {
     this.isShowLoading = isShowLoading;
     await updateAuthorizationHeader(); // 更新请求头
     try {
@@ -153,12 +157,12 @@ class BaseRequest {
   }
 
   Future<Response?> toPut(
-      url, {
-        data,
-        Map<String, dynamic>? parameters,
-        Options? options,
-        bool isShowLoading = false,
-      }) async {
+    url, {
+    data,
+    Map<String, dynamic>? parameters,
+    Options? options,
+    bool isShowLoading = false,
+  }) async {
     this.isShowLoading = isShowLoading;
     await updateAuthorizationHeader(); // 更新请求头
     try {

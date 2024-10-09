@@ -11,7 +11,8 @@ class SpUtil {
     if (_singleton == null) {
       await _lock.synchronized(() async {
         if (_singleton == null) {
-          var singleton = SpUtil._(); //Keep the local instance until fully initialized.
+          var singleton =
+              SpUtil._(); //Keep the local instance until fully initialized.
           await singleton._init();
           _singleton = singleton;
         }
