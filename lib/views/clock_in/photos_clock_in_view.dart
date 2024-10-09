@@ -30,7 +30,8 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              margin: EdgeInsets.only(top: 9.w, bottom: 17.w, left: 21.w, right: 21.w),
+              margin: EdgeInsets.only(
+                  top: 9.w, bottom: 17.w, left: 21.w, right: 21.w),
               child: Text(
                 S.current.Take_photo_tips,
                 style: TextStyle(fontSize: 12.sp, color: Color(0xff939393)),
@@ -41,8 +42,12 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
               height: 500.w,
               width: 360.w,
               clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(color: const Color(0xffF0F0F0), borderRadius: BorderRadius.circular(8.w)),
-              child: photoFile != null ? Image.file(File(photoFile!.path), fit: BoxFit.fill) : const SizedBox(),
+              decoration: BoxDecoration(
+                  color: const Color(0xffF0F0F0),
+                  borderRadius: BorderRadius.circular(8.w)),
+              child: photoFile != null
+                  ? Image.file(File(photoFile!.path), fit: BoxFit.fill)
+                  : const SizedBox(),
             ),
             GestureDetector(
               onTap: photoFile == null ? () => takePhoto() : upload(),
@@ -53,10 +58,12 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
                   height: 94.w,
                   width: 94.w,
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xffD9D9D9)),
+                  decoration: const BoxDecoration(
+                      shape: BoxShape.circle, color: Color(0xffD9D9D9)),
                   child: Text(
                     photoFile != null ? S.current.Upload : S.current.Take_photo,
-                    style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.w600),
+                    style:
+                        TextStyle(fontSize: 20.sp, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),

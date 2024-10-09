@@ -39,14 +39,18 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
                 tc2.text = list[index].count.toString();
                 tc3.text = list[index].total.toString();
                 return Container(
-                  margin: EdgeInsets.only(left: 16.w, top: 16.w, bottom: 12.w, right: 16.w),
+                  margin: EdgeInsets.only(
+                      left: 16.w, top: 16.w, bottom: 12.w, right: 16.w),
                   padding: EdgeInsets.all(16.w),
-                  decoration: BoxDecoration(color: const Color(0xffF5F5F5), borderRadius: BorderRadius.circular(8.w)),
+                  decoration: BoxDecoration(
+                      color: const Color(0xffF5F5F5),
+                      borderRadius: BorderRadius.circular(8.w)),
                   child: Column(
                     children: [
                       Row(
                         children: [
-                          Image.asset(list[index].img, width: 66.w, height: 66.w),
+                          Image.asset(list[index].img,
+                              width: 66.w, height: 66.w),
                           Container(
                             margin: EdgeInsets.only(left: 16.w),
                             constraints: BoxConstraints(maxWidth: 220.w),
@@ -55,12 +59,16 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
                               children: [
                                 Text(
                                   list[index].name,
-                                  style: TextStyle(fontSize: 16.sp, color: const Color(0xff444650)),
+                                  style: TextStyle(
+                                      fontSize: 16.sp,
+                                      color: const Color(0xff444650)),
                                 ),
                                 SizedBox(height: 9.w),
                                 Text(
                                   list[index].number,
-                                  style: TextStyle(fontSize: 16.sp, color: const Color(0xff444650)),
+                                  style: TextStyle(
+                                      fontSize: 16.sp,
+                                      color: const Color(0xff444650)),
                                 ),
                               ],
                             ),
@@ -84,9 +92,11 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
                                     child: TextField(
                                       textAlign: TextAlign.center,
                                       controller: tc1,
-                                      decoration: const InputDecoration(border: InputBorder.none),
+                                      decoration: const InputDecoration(
+                                          border: InputBorder.none),
                                       inputFormatters: [
-                                        FilteringTextInputFormatter.allow(RegExp("[0-9]")), //数字包括小数
+                                        FilteringTextInputFormatter.allow(
+                                            RegExp("[0-9]")), //数字包括小数
                                       ],
                                     ),
                                   ),
@@ -103,14 +113,17 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
                                       margin: EdgeInsets.only(top: 6.w),
                                       decoration: BoxDecoration(
                                         color: Colors.white,
-                                        borderRadius: BorderRadius.circular(4.w),
+                                        borderRadius:
+                                            BorderRadius.circular(4.w),
                                       ),
                                       child: TextField(
                                         controller: tc2,
                                         textAlign: TextAlign.center,
-                                        decoration: const InputDecoration(border: InputBorder.none),
+                                        decoration: const InputDecoration(
+                                            border: InputBorder.none),
                                         inputFormatters: [
-                                          FilteringTextInputFormatter.allow(RegExp("[0-9]")), //数字包括小数
+                                          FilteringTextInputFormatter.allow(
+                                              RegExp("[0-9]")), //数字包括小数
                                         ],
                                       ),
                                     ),
@@ -131,9 +144,11 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
                                     child: TextField(
                                       textAlign: TextAlign.center,
                                       controller: tc3,
-                                      decoration: const InputDecoration(border: InputBorder.none),
+                                      decoration: const InputDecoration(
+                                          border: InputBorder.none),
                                       inputFormatters: [
-                                        FilteringTextInputFormatter.allow(RegExp("[0-9]")), //数字包括小数
+                                        FilteringTextInputFormatter.allow(
+                                            RegExp("[0-9]")), //数字包括小数
                                       ],
                                     ),
                                   ),

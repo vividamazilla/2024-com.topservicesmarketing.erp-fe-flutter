@@ -62,9 +62,12 @@ class _SalesProductListViewState extends State<SalesProductListView> {
         list.length,
         (index) {
           return Container(
-            decoration: BoxDecoration(color: const Color(0xffF5F5F5), borderRadius: BorderRadius.circular(8.w)),
+            decoration: BoxDecoration(
+                color: const Color(0xffF5F5F5),
+                borderRadius: BorderRadius.circular(8.w)),
             margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.w),
-            padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 16.w, bottom: 12.w),
+            padding: EdgeInsets.only(
+                left: 16.w, right: 16.w, top: 16.w, bottom: 12.w),
             child: Column(
               children: [
                 Row(
@@ -78,12 +81,16 @@ class _SalesProductListViewState extends State<SalesProductListView> {
                         children: [
                           Text(
                             list[index].name,
-                            style: TextStyle(fontSize: 16.sp, color: const Color(0xff444650)),
+                            style: TextStyle(
+                                fontSize: 16.sp,
+                                color: const Color(0xff444650)),
                           ),
                           SizedBox(height: 10.w),
                           Text(
                             list[index].number,
-                            style: TextStyle(fontSize: 16.sp, color: const Color(0xff444650)),
+                            style: TextStyle(
+                                fontSize: 16.sp,
+                                color: const Color(0xff444650)),
                           ),
                         ],
                       ),

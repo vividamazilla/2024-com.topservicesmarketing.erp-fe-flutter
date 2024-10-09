@@ -65,7 +65,8 @@ class _StatisticsViewState extends State<StatisticsView> {
                 backgroundColor: const Color(0xffD9D9D9),
               ),
               onPressed: () => takeStock(),
-              child: Text(S.current.Take_stock, style: TextStyle(fontSize: 18.sp)),
+              child:
+                  Text(S.current.Take_stock, style: TextStyle(fontSize: 18.sp)),
             ),
           ),
         ],
@@ -97,14 +98,18 @@ class _StatisticsViewState extends State<StatisticsView> {
             data: ThemeData(
               listTileTheme: ListTileThemeData(
                 titleTextStyle: TextStyle(fontSize: 18.sp, color: Colors.black),
-                contentPadding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.w),
-                leadingAndTrailingTextStyle: TextStyle(fontSize: 16.sp, color: const Color(0xff7A7A7A)),
+                contentPadding:
+                    EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.w),
+                leadingAndTrailingTextStyle:
+                    TextStyle(fontSize: 16.sp, color: const Color(0xff7A7A7A)),
               ),
             ),
             child: Column(
               children: [
                 Container(
-                  decoration: BoxDecoration(color: const Color(0xffF7F7F7), borderRadius: BorderRadius.circular(8.w)),
+                  decoration: BoxDecoration(
+                      color: const Color(0xffF7F7F7),
+                      borderRadius: BorderRadius.circular(8.w)),
                   child: ListTile(
                     onTap: () => productTakeStock(),
                     title: Text(S.current.Product_Take_stock),
@@ -114,7 +119,9 @@ class _StatisticsViewState extends State<StatisticsView> {
                 ),
                 Container(
                   margin: EdgeInsets.symmetric(vertical: 12.w),
-                  decoration: BoxDecoration(color: const Color(0xffF7F7F7), borderRadius: BorderRadius.circular(8.w)),
+                  decoration: BoxDecoration(
+                      color: const Color(0xffF7F7F7),
+                      borderRadius: BorderRadius.circular(8.w)),
                   child: ListTile(
                     onTap: () => giveaway(),
                     title: Text(S.current.Giveaway2),
@@ -122,7 +129,9 @@ class _StatisticsViewState extends State<StatisticsView> {
                   ),
                 ),
                 Container(
-                  decoration: BoxDecoration(color: const Color(0xffF7F7F7), borderRadius: BorderRadius.circular(8.w)),
+                  decoration: BoxDecoration(
+                      color: const Color(0xffF7F7F7),
+                      borderRadius: BorderRadius.circular(8.w)),
                   child: ListTile(
                     onTap: () => tasteCheck(),
                     title: Text(S.current.Taste_test),

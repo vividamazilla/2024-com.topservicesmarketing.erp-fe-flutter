@@ -15,8 +15,8 @@ class AppConfig {
   /// 初始化持久化数据
   static Future<void> initSp() async => await SpUtil.getInstance();
 
-  static void initDeviceOrientation() =>
-      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+  static void initDeviceOrientation() => SystemChrome.setPreferredOrientations(
+      [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
 
   static void initDevice() {
     SystemChrome.setSystemUIOverlayStyle(

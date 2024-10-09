@@ -68,14 +68,18 @@ class _TakeStockViewState extends State<TakeStockView> {
         data: ThemeData(
           listTileTheme: ListTileThemeData(
             titleTextStyle: TextStyle(fontSize: 18.sp, color: Colors.black),
-            contentPadding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.w),
-            leadingAndTrailingTextStyle: TextStyle(fontSize: 16.sp, color: const Color(0xff7A7A7A)),
+            contentPadding:
+                EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.w),
+            leadingAndTrailingTextStyle:
+                TextStyle(fontSize: 16.sp, color: const Color(0xff7A7A7A)),
           ),
         ),
         child: Column(
           children: [
             Container(
-              decoration: BoxDecoration(color: const Color(0xffF7F7F7), borderRadius: BorderRadius.circular(8.w)),
+              decoration: BoxDecoration(
+                  color: const Color(0xffF7F7F7),
+                  borderRadius: BorderRadius.circular(8.w)),
               child: ListTile(
                 onTap: () => productTakeStock(),
                 title: Text(S.current.Product_Take_stock),
@@ -85,7 +89,9 @@ class _TakeStockViewState extends State<TakeStockView> {
             ),
             Container(
               margin: EdgeInsets.symmetric(vertical: 12.w),
-              decoration: BoxDecoration(color: const Color(0xffF7F7F7), borderRadius: BorderRadius.circular(8.w)),
+              decoration: BoxDecoration(
+                  color: const Color(0xffF7F7F7),
+                  borderRadius: BorderRadius.circular(8.w)),
               child: ListTile(
                 onTap: () => giveaway(),
                 title: Text(S.current.Giveaway2),
@@ -93,7 +99,9 @@ class _TakeStockViewState extends State<TakeStockView> {
               ),
             ),
             Container(
-              decoration: BoxDecoration(color: const Color(0xffF7F7F7), borderRadius: BorderRadius.circular(8.w)),
+              decoration: BoxDecoration(
+                  color: const Color(0xffF7F7F7),
+                  borderRadius: BorderRadius.circular(8.w)),
               child: ListTile(
                 onTap: () => tasteCheck(),
                 title: Text(S.current.Taste_test),

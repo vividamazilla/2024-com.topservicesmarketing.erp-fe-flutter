@@ -12,8 +12,10 @@ class ClockRecordView extends StatefulWidget {
 
 class _ClockRecordViewState extends State<ClockRecordView> {
   List<ClockDetailModel> details = [
-    ClockDetailModel(label: "上班  09:25", address: "广州市黄埔大道东美林Live天美林Live天地山姆超市B區"),
-    ClockDetailModel(label: "下班  06:10", address: "广州市黄埔大道东美林Live天美林Live天地山姆超市B區"),
+    ClockDetailModel(
+        label: "上班  09:25", address: "广州市黄埔大道东美林Live天美林Live天地山姆超市B區"),
+    ClockDetailModel(
+        label: "下班  06:10", address: "广州市黄埔大道东美林Live天美林Live天地山姆超市B區"),
   ];
 
   @override
@@ -21,7 +23,8 @@ class _ClockRecordViewState extends State<ClockRecordView> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text(S.current.Clock_record, style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w600)),
+        title: Text(S.current.Clock_record,
+            style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w600)),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
@@ -32,17 +35,25 @@ class _ClockRecordViewState extends State<ClockRecordView> {
             Container(
               alignment: Alignment.centerLeft,
               margin: EdgeInsets.only(left: 16.w, right: 16.w, top: 15.w),
-              padding: EdgeInsets.only(left: 15.w, top: 19.w, right: 15.w, bottom: 25.w),
-              decoration: BoxDecoration(color: const Color(0xffF9F9F9), borderRadius: BorderRadius.circular(8.w)),
+              padding: EdgeInsets.only(
+                  left: 15.w, top: 19.w, right: 15.w, bottom: 25.w),
+              decoration: BoxDecoration(
+                  color: const Color(0xffF9F9F9),
+                  borderRadius: BorderRadius.circular(8.w)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text.rich(
                     TextSpan(
                       text: S.current.Clock_record_detail,
-                      style: TextStyle(fontSize: 16.sp, color: const Color(0xff2A2A2A)),
+                      style: TextStyle(
+                          fontSize: 16.sp, color: const Color(0xff2A2A2A)),
                       children: [
-                        TextSpan(text: "（共2條紀錄）", style: TextStyle(color: const Color(0xff757171), fontSize: 12.sp)),
+                        TextSpan(
+                            text: "（共2條紀錄）",
+                            style: TextStyle(
+                                color: const Color(0xff757171),
+                                fontSize: 12.sp)),
                       ],
                     ),
                   ),
@@ -53,27 +64,35 @@ class _ClockRecordViewState extends State<ClockRecordView> {
                         details.length,
                         (index) {
                           return Container(
-                            margin: EdgeInsets.only(bottom: index != details.length - 1 ? 41.w : 0),
+                            margin: EdgeInsets.only(
+                                bottom: index != details.length - 1 ? 41.w : 0),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 CustomPaint(
-                                  painter: PointLinePainter(isTop: index == 0 ? true : false),
-                                  child: Icon(Icons.circle, size: 12.w, color: const Color(0xffD9D9D9)),
+                                  painter: PointLinePainter(
+                                      isTop: index == 0 ? true : false),
+                                  child: Icon(Icons.circle,
+                                      size: 12.w,
+                                      color: const Color(0xffD9D9D9)),
                                 ),
                                 Container(
                                   margin: EdgeInsets.only(left: 10.w),
                                   constraints: BoxConstraints(maxWidth: 280.w),
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         details[index].label,
-                                        style: TextStyle(fontSize: 16.sp, color: const Color(0xff2A2A2A)),
+                                        style: TextStyle(
+                                            fontSize: 16.sp,
+                                            color: const Color(0xff2A2A2A)),
                                       ),
                                       Text(
                                         details[index].address,
-                                        style: const TextStyle(color: Color(0xff8F8F8F)),
+                                        style: const TextStyle(
+                                            color: Color(0xff8F8F8F)),
                                       ),
                                     ],
                                   ),

@@ -27,7 +27,8 @@ class _TasteCheckViewState extends State<TasteCheckView> {
               children: [
                 Container(
                   margin: EdgeInsets.all(16.w),
-                  padding: EdgeInsets.symmetric(horizontal: 17.w, vertical: 10.w),
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 17.w, vertical: 10.w),
                   decoration: BoxDecoration(
                     color: const Color(0xffF5F5F5),
                     borderRadius: BorderRadius.circular(8.w),

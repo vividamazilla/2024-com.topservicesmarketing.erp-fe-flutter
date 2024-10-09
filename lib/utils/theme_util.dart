@@ -9,12 +9,14 @@ class ThemeUtil {
           foregroundColor: Colors.black,
           backgroundColor: const Color(0xffFFEA7D),
           padding: EdgeInsets.symmetric(vertical: 16.w),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.w)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.w)),
         ),
       ),
       listTileTheme: ListTileThemeData(
         contentPadding: EdgeInsets.zero,
-        leadingAndTrailingTextStyle: TextStyle(fontSize: 14.sp, color: Colors.black),
+        leadingAndTrailingTextStyle:
+            TextStyle(fontSize: 14.sp, color: Colors.black),
       ),
     );
   }
