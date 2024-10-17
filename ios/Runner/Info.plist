@@ -50,5 +50,10 @@
     <string>App need Photo</string>
     <key>NSCameraUsageDescription</key>
     <string>App need Camera</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>需要访问您的位置来提供相关功能。</string>
+    <key>NSLocationAlwaysUsageDescription</key>
+    <string>需要一直访问您的位置。</string>
+
 </dict>
 </plist>

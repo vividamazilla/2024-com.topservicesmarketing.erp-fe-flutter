@@ -1,5 +1,7 @@
 import 'package:tsm/tools.dart';
 import 'package:tsm/widgets/painters/point_line_painter.dart';
+import 'package:intl/intl.dart'; // 格式化日期
+import '../../utils/http/base_request.dart';
 
 class ClockRecordView extends StatefulWidget {
   static const String routeName = "ClockRecordView";
@@ -11,6 +13,41 @@ class ClockRecordView extends StatefulWidget {
 }
 
 class _ClockRecordViewState extends State<ClockRecordView> {
+  String number = "0";
+  DateTime selectedDate = DateTime.now(); // 存储选定日期
+
+  @override
+  void initState() {
+    super.initState();
+    fetchGetClockRecord(); // 初始化时获取数据
+  }
+
+  Future<void> fetchGetClockRecord() async {
+    // 获取选中日期的00:00和24:00的时间戳
+    int from = DateTime(selectedDate.year, selectedDate.month, selectedDate.day)
+        .millisecondsSinceEpoch;
+    int to = DateTime(
+            selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59)
+        .millisecondsSinceEpoch;
+
+    final response =
+        await BaseRequest().toGet('/staff/roster/from/$from/to/$to');
+
+    if (response != null &&
+        response.statusCode == 200 &&
+        response.data != null) {
+      final Map<String, dynamic> data = response.data;
+
+      setState(() {
+        // 更新 number 和 details
+      });
+    } else {
+      setState(() {
+        // 请求失败时处理逻辑
+      });
+    }
+  }
+
   List<ClockDetailModel> details = [
     ClockDetailModel(
         label: "上班  09:25", address: "广州市黄埔大道东美林Live天美林Live天地山姆超市B區"),
@@ -31,7 +68,21 @@ class _ClockRecordViewState extends State<ClockRecordView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            cdp,
+            CalendarDatePicker(
+              currentDate: DateTime.now(),
+              initialDate: selectedDate,
+              firstDate: DateTime.now().subtract(const Duration(days: 30)),
+              lastDate: DateTime.now().add(const Duration(days: 30)),
+              onDateChanged: (v) {
+                setState(() {
+                  selectedDate = v; // 更新选中的日期
+                });
+                fetchGetClockRecord(); // 每次更改日期后重新请求数据
+              },
+              selectableDayPredicate: (DateTime v) {
+                return true;
+              },
+            ),
             Container(
               alignment: Alignment.centerLeft,
               margin: EdgeInsets.only(left: 16.w, right: 16.w, top: 15.w),
@@ -50,7 +101,7 @@ class _ClockRecordViewState extends State<ClockRecordView> {
                           fontSize: 16.sp, color: const Color(0xff2A2A2A)),
                       children: [
                         TextSpan(
-                            text: "（共2條紀錄）",
+                            text: "（共$number條紀錄）",
                             style: TextStyle(
                                 color: const Color(0xff757171),
                                 fontSize: 12.sp)),
@@ -112,22 +163,6 @@ class _ClockRecordViewState extends State<ClockRecordView> {
       ),
     );
   }
-
-  CalendarDatePicker cdp = CalendarDatePicker(
-    currentDate: DateTime.now(),
-    initialDate: DateTime.now(),
-    firstDate: DateTime.now().subtract(Duration(days: 30)),
-    lastDate: DateTime.now().add(Duration(days: 30)),
-    onDateChanged: (v) {
-      debugPrint("v---------------------->${v}");
-    },
-    selectableDayPredicate: (DateTime v) {
-      return true;
-    },
-    onDisplayedMonthChanged: (d) {
-      debugPrint("d---------------------->${d}");
-    },
-  );
 }
 
 class ClockDetailModel {

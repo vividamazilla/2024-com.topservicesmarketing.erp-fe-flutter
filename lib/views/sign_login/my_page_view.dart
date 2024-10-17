@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../../tools.dart';
 import '../../utils/http/base_request.dart';
+import '../clock_in/clock_record_view.dart';
 
 class MyPageView extends StatefulWidget {
   static const String routeName = "MyPageView";
@@ -16,6 +17,16 @@ class _MyPageViewState extends State<MyPageView> {
   String userName = '加载中...';
   String userIdentifier = '加载中...';
 
+  List<FunctionalItem> functionalAreaList = [
+    FunctionalItem(
+        image: Assets.iconsArrowBigUpLinesFilled,
+        label: S.current.Clock_in_apply),
+    FunctionalItem(
+        image: Assets.iconsLocationFilled, label: S.current.Clock_record),
+    FunctionalItem(
+        image: Assets.iconsCalculatorFilled, label: S.current.Sales_campaign),
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -25,18 +36,16 @@ class _MyPageViewState extends State<MyPageView> {
   Future<void> fetchGetUser() async {
     final response = await BaseRequest().toGet('/staff');
 
-    // 假设返回的 response 包含 data 属性
     if (response != null &&
         response.statusCode == 200 &&
         response.data != null) {
-      final data =
-          json.decode(response.data); // 使用 response.data 而不是 response.body
+      final Map<String, dynamic> data = response.data; // 直接使用 data，而不是解码 JSON
+
       setState(() {
-        userName = data['name'] ?? '未知姓名'; // 防止 name 为 null
-        userIdentifier = data['identifier'] ?? '未知编号'; // 防止 identifier 为 null
+        userName = data['name'] ?? '未知姓名';
+        userIdentifier = data['identifier'] ?? '未知编号';
       });
     } else {
-      // 处理错误情况，例如显示错误消息
       setState(() {
         userName = '获取失败';
         userIdentifier = '获取失败';
@@ -48,7 +57,10 @@ class _MyPageViewState extends State<MyPageView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('我的页面'),
+        title: Text(
+          S.current.My_page,
+          style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w600),
+        ),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -68,7 +80,7 @@ class _MyPageViewState extends State<MyPageView> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '姓名: $userName',
+                      '$userName',
                       style: const TextStyle(
                           fontSize: 18, fontWeight: FontWeight.bold),
                     ),
@@ -88,30 +100,24 @@ class _MyPageViewState extends State<MyPageView> {
               ),
               padding: const EdgeInsets.symmetric(vertical: 16.0),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  Column(
-                    children: const [
-                      Icon(Icons.assignment_turned_in, size: 40),
-                      SizedBox(height: 8),
-                      Text('补卡申请'),
-                    ],
-                  ),
-                  Column(
-                    children: const [
-                      Icon(Icons.access_time, size: 40),
-                      SizedBox(height: 8),
-                      Text('打卡记录'),
-                    ],
-                  ),
-                  Column(
-                    children: const [
-                      Icon(Icons.campaign, size: 40),
-                      SizedBox(height: 8),
-                      Text('参与行销'),
-                    ],
-                  ),
-                ],
+                children: functionalAreaList.asMap().entries.map((i) {
+                  return Expanded(
+                    child: GestureDetector(
+                      onTap: () => functionalAreaOnTap(i),
+                      child: Column(
+                        children: [
+                          Container(
+                            padding: EdgeInsets.all(10.w),
+                            color: const Color(0xffFFFCEC),
+                            child: Image.asset(i.value.image,
+                                width: 55.w, height: 55.w),
+                          ),
+                          Text(i.value.label),
+                        ],
+                      ),
+                    ),
+                  );
+                }).toList(),
               ),
             ),
             const SizedBox(height: 24),
@@ -180,4 +186,24 @@ class _MyPageViewState extends State<MyPageView> {
       ),
     );
   }
+
+  functionalAreaOnTap(MapEntry<int, FunctionalItem> i) {
+    if (i.key == 0) {
+      // 跳转到打卡记录页面
+      Navigator.pushNamed(context, ClockRecordView.routeName);
+    } else if (i.key == 1) {
+      // 跳转到补卡申请页面
+      Navigator.pushNamed(context, ClockRecordView.routeName);
+    } else if (i.key == 2) {
+      // 跳转到参与行销页面
+      Navigator.pushNamed(context, ClockRecordView.routeName);
+    }
+  }
+}
+
+class FunctionalItem {
+  String image;
+  String label;
+
+  FunctionalItem({this.image = "", this.label = ""});
 }
