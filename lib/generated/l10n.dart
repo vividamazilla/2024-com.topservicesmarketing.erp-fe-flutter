@@ -210,11 +210,38 @@ class S {
     );
   }
 
+  String get Clock_in_apply {
+    return Intl.message(
+      '打卡申请',
+      name: 'Clock_in_apply',
+      desc: '',
+      args: [],
+    );
+  }
+
+  String get Sales_campaign {
+    return Intl.message(
+      '参与行销',
+      name: 'Sales_campaign',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `打卡詳情`
   String get Clock_record_detail {
     return Intl.message(
       '打卡詳情',
       name: 'Clock_record_detail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  String get My_page {
+    return Intl.message(
+      '我的',
+      name: 'My_page',
       desc: '',
       args: [],
     );
@@ -253,7 +280,7 @@ class S {
   /// `銷售商品列表`
   String get Sales_Product_List {
     return Intl.message(
-      '銷售商品列表',
+      '目標行銷商品',
       name: 'Sales_Product_List',
       desc: '',
       args: [],
@@ -265,6 +292,26 @@ class S {
     return Intl.message(
       '數量',
       name: 'Count',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `送出數`
+  String get Number_of_pieces2 {
+    return Intl.message(
+      '送出數',
+      name: 'Number_of_pieces2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `總價`
+  String get Total_price2 {
+    return Intl.message(
+      '總價',
+      name: 'Total_price2',
       desc: '',
       args: [],
     );
@@ -452,7 +499,7 @@ class S {
   /// `上传銷售商品`
   String get Upload_goods_for_sale {
     return Intl.message(
-      '上传銷售商品',
+      '保存贈品記錄',
       name: 'Upload_goods_for_sale',
       desc: '',
       args: [],
@@ -544,16 +591,6 @@ class S {
     return Intl.message(
       '銷售价',
       name: 'Selling_price',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `总价`
-  String get Total_price2 {
-    return Intl.message(
-      '总价',
-      name: 'Total_price2',
       desc: '',
       args: [],
     );

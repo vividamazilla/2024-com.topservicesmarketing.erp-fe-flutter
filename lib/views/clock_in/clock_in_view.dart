@@ -1,6 +1,14 @@
+import 'dart:async'; // 添加 Timer 相关库
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart'; // 用于格式化时间
 import 'package:tsm/tools.dart';
 import 'package:tsm/views/clock_in/clock_record_view.dart';
 import 'package:tsm/views/clock_in/photos_clock_in_view.dart';
+import 'package:shared_preferences/shared_preferences.dart'; // 如果没有，可以添加这个包
+
+import '../../utils/http/base_request.dart';
 
 class ClockInView extends StatefulWidget {
   static const String routeName = "ClockInView";
@@ -13,11 +21,76 @@ class ClockInView extends StatefulWidget {
 
 class _ClockInViewState extends State<ClockInView> {
   String clockInTime = "上班時間 3:00 PM - 10:00 PM";
-  String targetAddress = "行銷地址 山姆超市B區";
+  String targetAddress = "行銷地址:";
+  String userName = '加载中...';
+  String userIdentifier = '加载中...';
+  String _currentTime = '加载中...'; // 实时时间显示
+  Timer? _timer; // 定义计时器
+
   List<ClockInItem> clockList = [
     ClockInItem(label: "上班 3:00PM", isComplete: true),
     ClockInItem(label: "下班 10:00PM"),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    fetchGetUser();
+    fetchStoredAddresses();
+    _startClock(); // 开始时间更新
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel(); // 页面销毁时停止计时器
+    super.dispose();
+  }
+
+  void _startClock() {
+    _updateTime(); // 初始化时获取一次时间
+    _timer =
+        Timer.periodic(const Duration(seconds: 1), (Timer t) => _updateTime());
+  }
+
+  void _updateTime() {
+    final String formattedTime =
+        DateFormat('HH:mm:ss').format(DateTime.now()); // 打印日志调试
+    setState(() {
+      _currentTime = formattedTime; // 每秒更新时间
+    });
+  }
+
+  Future<void> fetchStoredAddresses() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    setState(() {
+      String? campaignJson = prefs.getString('campaign_data');
+      Map<String, dynamic>? campaign = campaignJson != null
+          ? jsonDecode(campaignJson) as Map<String, dynamic>
+          : null;
+      targetAddress = targetAddress + (campaign?['name'] ?? "默认地址1");
+    });
+  }
+
+  Future<void> fetchGetUser() async {
+    final response = await BaseRequest().toGet('/staff');
+
+    if (response != null &&
+        response.statusCode == 200 &&
+        response.data != null) {
+      final Map<String, dynamic> data = response.data; // 直接使用 data，而不是解码 JSON
+
+      setState(() {
+        userName = data['name'] ?? '未知姓名';
+        userIdentifier = data['identifier'] ?? '未知编号';
+      });
+    } else {
+      setState(() {
+        userName = '获取失败';
+        userIdentifier = '获取失败';
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,11 +138,11 @@ class _ClockInViewState extends State<ClockInView> {
           child: Image.asset(Assets.images404, fit: BoxFit.cover),
         ),
         title: Text(
-          "KazKaz",
+          "$userName",
           style: TextStyle(fontSize: 18.w, fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          "员工編號 000001",
+          "员工編號 $userIdentifier",
           style: const TextStyle(color: Color(0xff626B74)),
         ),
       ),
@@ -181,7 +254,8 @@ class _ClockInViewState extends State<ClockInView> {
                   Text("上班打卡",
                       style: TextStyle(
                           fontSize: 28.sp, fontWeight: FontWeight.w600)),
-                  Text("02:58:00", style: TextStyle(fontSize: 16.sp)),
+                  Text(_currentTime,
+                      style: TextStyle(fontSize: 16.sp)), // 实时时间显示
                 ],
               ),
             ),

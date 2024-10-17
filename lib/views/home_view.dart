@@ -35,9 +35,12 @@ class _HomeViewState extends State<HomeView> {
   List<Product> productList = [];
   SwiperController sc = SwiperController();
   List<FunctionalItem> functionalAreaList = [
-    FunctionalItem(image: Assets.iconsLocationFilled, label: S.current.Clock_in),
-    FunctionalItem(image: Assets.iconsArrowBigUpLinesFilled, label: S.current.Upload),
-    FunctionalItem(image: Assets.iconsCalculatorFilled, label: S.current.Statistics),
+    FunctionalItem(
+        image: Assets.iconsLocationFilled, label: S.current.Clock_in),
+    FunctionalItem(
+        image: Assets.iconsArrowBigUpLinesFilled, label: S.current.Upload),
+    FunctionalItem(
+        image: Assets.iconsCalculatorFilled, label: S.current.Statistics),
   ];
   List<TableItem> tableList = [
     TableItem(label: S.current.New_product_launch, isSelected: true),
@@ -46,13 +49,6 @@ class _HomeViewState extends State<HomeView> {
   ];
   int currSwiperIndex = 0;
   int _currentIndex = 0;
-
-  final List<Widget> _pages = [
-    HomeView(),
-    SalesProductListView(),
-    ClockInView(),
-    StatisticsView(),
-  ];
 
   void _onTabTapped(int index) {
     setState(() {
@@ -73,12 +69,17 @@ class _HomeViewState extends State<HomeView> {
 
     setState(() {
       // 获取存储的 JSON 字符串
-      String? campaignJson = prefs.getString('campaign_data'); // 获取 campaign 的数据
+      String? campaignJson =
+          prefs.getString('campaign_data'); // 获取 campaign 的数据
       String? storeJson = prefs.getString('store_data'); // 获取 store 的数据
 
       // 检查并解析 JSON 字符串为 Map
-      Map<String, dynamic>? campaign = campaignJson != null ? jsonDecode(campaignJson) as Map<String, dynamic> : null;
-      Map<String, dynamic>? store = storeJson != null ? jsonDecode(storeJson) as Map<String, dynamic> : null;
+      Map<String, dynamic>? campaign = campaignJson != null
+          ? jsonDecode(campaignJson) as Map<String, dynamic>
+          : null;
+      Map<String, dynamic>? store = storeJson != null
+          ? jsonDecode(storeJson) as Map<String, dynamic>
+          : null;
 
       // 从解析后的对象中提取数据
       address1 = campaign?['name'] ?? "默认地址1"; // 提取 campaign 的 name
@@ -110,7 +111,8 @@ class _HomeViewState extends State<HomeView> {
 
     try {
       // 第一次请求获取照片列表
-      final response1 = await BaseRequest().toGet('/campaign/zone/$reference/photos');
+      final response1 =
+          await BaseRequest().toGet('/campaign/zone/$reference/photos');
 
       if (response1 != null && response1.data is List) {
         // 清空 swiperList 以避免重复数据
@@ -123,7 +125,8 @@ class _HomeViewState extends State<HomeView> {
 
         // 组合 reference 列表并进行第二次请求
         for (String photoReference in referenceList) {
-          final response2 = await BaseRequest().toGet('/misc/extern/asset/$photoReference');
+          final response2 =
+              await BaseRequest().toGet('/misc/extern/asset/$photoReference');
 
           if (response2 != null && response2.data is Uint8List) {
             // 假设 response2.data 是 Uint8List 类型的图片数据流
@@ -166,7 +169,8 @@ class _HomeViewState extends State<HomeView> {
 
     try {
       // 第一次请求获取商品列表
-      final response = await BaseRequest().toGet('/campaign/$reference/products');
+      final response =
+          await BaseRequest().toGet('/campaign/$reference/products');
 
       if (response != null && response.data is List) {
         // 清空之前的产品列表以避免重复数据
@@ -179,7 +183,6 @@ class _HomeViewState extends State<HomeView> {
 
         // 更新 UI 状态
         setState(() {}); // 更新 UI 以反映新的产品列表
-
       } else {
         debugPrint('Unexpected response structure: ${response?.data}');
       }
@@ -206,7 +209,7 @@ class _HomeViewState extends State<HomeView> {
             ),
           ),
           ProductCatalogView(),
-          ProductTakeStockView(),
+          GiftInventoryView(),
           MyPageView(),
           // 根据你的实际需求添加更多页面
         ],
@@ -237,9 +240,11 @@ class _HomeViewState extends State<HomeView> {
           children: [
             Container(
               child: ListTile(
-                leading: const Icon(Icons.location_on_sharp, color: Color(0xffE12323)),
+                leading: const Icon(Icons.location_on_sharp,
+                    color: Color(0xffE12323)),
                 title: Text(address1, style: TextStyle(fontSize: 18.sp)),
-                subtitle: Text(address2, style: const TextStyle(color: Color(0xff252525))),
+                subtitle: Text(address2,
+                    style: const TextStyle(color: Color(0xff252525))),
                 onTap: () {},
               ),
             ),
@@ -259,15 +264,17 @@ class _HomeViewState extends State<HomeView> {
                     child: Swiper.children(
                       controller: sc,
                       autoplay: true,
-                      onIndexChanged: (i) => setState(() => currSwiperIndex = i),
+                      onIndexChanged: (i) =>
+                          setState(() => currSwiperIndex = i),
                       children: swiperList.map((url) {
                         return FadeInImage.assetNetwork(
-                          placeholder: 'assets/loading.gif', // 占位图
+                          placeholder: 'assets/images/404.jpg', // 占位图
                           image: url,
                           fit: BoxFit.cover,
                           width: double.infinity,
                           height: 127.w,
-                          imageErrorBuilder: (context, error, stackTrace) => Icon(Icons.error),
+                          imageErrorBuilder: (context, error, stackTrace) =>
+                              Icon(Icons.error),
                         );
                       }).toList(),
                     ),
@@ -284,7 +291,9 @@ class _HomeViewState extends State<HomeView> {
                           width: index == currSwiperIndex ? 16.w : 6.w,
                           height: 4.w,
                           decoration: BoxDecoration(
-                            color: index == currSwiperIndex ? Colors.black : const Color(0xff808080),
+                            color: index == currSwiperIndex
+                                ? Colors.black
+                                : const Color(0xff808080),
                             borderRadius: BorderRadius.circular(13.w),
                           ),
                         );
@@ -304,9 +313,12 @@ class _HomeViewState extends State<HomeView> {
               child: Row(
                 children: [
                   const Icon(Icons.notifications, color: Color(0xffFFE351)),
-                  Container(margin: EdgeInsets.only(left: 9.w), child: Text(S.current.Clock_in_tips_no)),
+                  Container(
+                      margin: EdgeInsets.only(left: 9.w),
+                      child: Text(S.current.Clock_in_tips_no)),
                   const Spacer(),
-                  Text(S.current.More_notifications, style: const TextStyle(color: Color(0xff8E919F))),
+                  Text(S.current.More_notifications,
+                      style: const TextStyle(color: Color(0xff8E919F))),
                 ],
               ),
             ),
@@ -315,7 +327,6 @@ class _HomeViewState extends State<HomeView> {
       ),
     );
   }
-
 
   Widget buildFunctionalAreaWidget() {
     return Container(
@@ -335,7 +346,8 @@ class _HomeViewState extends State<HomeView> {
                   Container(
                     padding: EdgeInsets.all(10.w),
                     color: const Color(0xffFFFCEC),
-                    child: Image.asset(i.value.image, width: 55.w, height: 55.w),
+                    child:
+                        Image.asset(i.value.image, width: 55.w, height: 55.w),
                   ),
                   Text(i.value.label),
                 ],
@@ -361,14 +373,15 @@ class _HomeViewState extends State<HomeView> {
   Widget buildProductTable() {
     return Container(
       color: Colors.white,
-      padding: EdgeInsets.only(left: 15.w, right: 15.w, top: 24.w, bottom: 20.w),
+      padding:
+          EdgeInsets.only(left: 15.w, right: 15.w, top: 24.w, bottom: 20.w),
       margin: EdgeInsets.only(top: 16.w),
       child: Column(
         children: [
           Row(
             children: List.generate(
               tableList.length,
-                  (index) {
+              (index) {
                 return GestureDetector(
                   onTap: () => selectProductTab(index),
                   child: Container(
@@ -402,9 +415,12 @@ class _HomeViewState extends State<HomeView> {
                             child: Text(
                               tableList[index].label,
                               style: TextStyle(
-                                fontSize: tableList[index].isSelected ? 18.sp : 16.sp,
+                                fontSize:
+                                    tableList[index].isSelected ? 18.sp : 16.sp,
                                 fontWeight: FontWeight.bold,
-                                color: tableList[index].isSelected ? Colors.black : const Color(0xff8E919F),
+                                color: tableList[index].isSelected
+                                    ? Colors.black
+                                    : const Color(0xff8E919F),
                               ),
                             ),
                           ),
@@ -447,7 +463,8 @@ class _HomeViewState extends State<HomeView> {
                       width: 88.w,
                       height: 94.w,
                       errorBuilder: (context, error, stackTrace) {
-                        return Image.asset(Assets.images404, width: 88.w, height: 94.w); // 如果加载失败，显示默认图片
+                        return Image.asset(Assets.images404,
+                            width: 88.w, height: 94.w); // 如果加载失败，显示默认图片
                       },
                     ),
                   ),
@@ -471,7 +488,8 @@ class _HomeViewState extends State<HomeView> {
                               ),
                             ),
                             const Spacer(),
-                            const Icon(Icons.add_circle_sharp, color: Color(0xffFFE351)),
+                            const Icon(Icons.add_circle_sharp,
+                                color: Color(0xffFFE351)),
                           ],
                         )
                       ],
@@ -486,7 +504,6 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-
   selectProductTab(int index) {
     for (var i in tableList) {
       i.isSelected = false;
@@ -499,11 +516,12 @@ class _HomeViewState extends State<HomeView> {
 
   functionalAreaOnTap(MapEntry<int, FunctionalItem> i) {
     if (i.key == 0) {
-      Navigator.pushNamed(context, ProductCatalogView.routeName);
+      Navigator.pushNamed(context, ClockInView.routeName);
     } else if (i.key == 1) {
+      //Navigator.pushNamed(context, SalesProductListView.routeName);
       Navigator.pushNamed(context, UploadGoodsView.routeName);
     } else if (i.key == 2) {
-      Navigator.pushNamed(context, MyPageView.routeName);
+      Navigator.pushNamed(context, TakeStockView.routeName);
     }
   }
 

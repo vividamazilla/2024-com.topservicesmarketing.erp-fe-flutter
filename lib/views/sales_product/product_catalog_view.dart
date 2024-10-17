@@ -1,23 +1,91 @@
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
-
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../model/product.dart';
 import '../../tools.dart';
 import '../../utils/http/base_request.dart';
+
+class Cart {
+  Map<String, int> _itemQuantities = {}; // 存储每个产品的数量
+  Map<String, Product> products = {}; // 存储产品引用到产品实例的映射
+
+  void add(Product product) {
+    final reference = product.reference;
+    if (products.containsKey(reference)) {
+      // 如果产品已经在映射中，更新数量
+      _itemQuantities.update(reference, (value) => value + 1, ifAbsent: () => 1);
+    } else {
+      // 如果产品不在映射中，添加新的产品和数量
+      products[reference] = product;
+      _itemQuantities[reference] = 1;
+    }
+  }
+
+  void remove(Product product) {
+    final reference = product.reference;
+    if (_itemQuantities.containsKey(reference)) {
+      _itemQuantities[reference] = _itemQuantities[reference]! - 1;
+      if (_itemQuantities[reference]! <= 0) {
+        _itemQuantities.remove(reference);
+      }
+    }
+  }
+
+  double get totalPrice {
+    return _itemQuantities.entries.fold(0.0, (sum, entry) => sum + (entry.value * products[entry.key]!.price));
+  }
+
+  int get itemCount {
+    return _itemQuantities.values.fold(0, (sum, count) => sum + count);
+  }
+
+  int getQuantity(Product product) {
+    return _itemQuantities[product.reference] ?? 0;
+  }
+
+  // 通过产品引用获取产品实例
+  Product? getProductByReference(String reference) {
+    return products[reference];
+  }
+
+  // 获取当前购物车中的所有商品及其数量
+  List<Product> get items {
+    return _itemQuantities.entries
+        .expand((entry) => List.generate(entry.value, (_) => products[entry.key]!))
+        .toList();
+  }
+}
 
 class ProductCatalogView extends StatefulWidget {
   static const String routeName = "ProductCatalogView";
 
   const ProductCatalogView({super.key});
+
   @override
   _ProductCatalogViewState createState() => _ProductCatalogViewState();
+}
+
+class CustomDrawer extends StatelessWidget {
+  final double drawerWidth; // 自定义侧边栏的宽度
+  final Widget child; // 侧边栏的内容
+
+  CustomDrawer({required this.drawerWidth, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: drawerWidth,
+      child: child,
+    );
+  }
 }
 
 class _ProductCatalogViewState extends State<ProductCatalogView> {
   List<String> categories1 = ['综合推荐', '全部库存', '供应商', '上新'];
   List<String> categories2 = ['全部商品', '瑞士卷', '丹麦曲奇'];
   List<Product> productList = []; // 商品列表
+  Cart cart = Cart(); // 创建购物车实例
+  Map<String, TextEditingController> controllers = {}; // 输入框控制器
 
   @override
   void initState() {
@@ -36,7 +104,6 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
     try {
       if (campaignZoneJson != null) {
         campaignZone = jsonDecode(campaignZoneJson) as Map<String, dynamic>;
-        //reference = campaignZone['reference'] ?? ''; // 提取 store 的 reference
         reference = '9d0a9c70-ffce-11ee-8873-acde48001122'; // 这里是硬编码的参考，按需修改
       } else {
         debugPrint('No campaignZone_data found in SharedPreferences.');
@@ -49,8 +116,7 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
 
     try {
       // 第一次请求获取商品列表
-      final response =
-          await BaseRequest().toGet('/campaign/$reference/products');
+      final response = await BaseRequest().toGet('/campaign/$reference/products');
 
       if (response != null && response.data is List) {
         // 清空之前的产品列表以避免重复数据
@@ -60,6 +126,16 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
         productList = (response.data as List)
             .map((item) => Product.fromJson(item)) // 确保你实现了 fromJson 方法
             .toList();
+
+        // 将产品添加到购物车的 products 映射中
+        for (var product in productList) {
+          cart.products[product.reference] = product;
+        }
+
+        // 为每个产品创建一个对应的 TextEditingController
+        for (var product in productList) {
+          controllers[product.reference] = TextEditingController();
+        }
 
         // 更新 UI 状态
         setState(() {}); // 更新 UI 以反映新的产品列表
@@ -71,6 +147,18 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
     }
   }
 
+  void updateCartQuantity(Product product, int quantity) {
+    setState(() {
+      for (var i = 0; i < quantity; i++) {
+        cart.add(product); // 添加到购物车
+      }
+      for (var i = 0; i < cart.getQuantity(product) - quantity; i++) {
+        cart.remove(product); // 移除多余的商品
+      }
+      controllers[product.reference]?.text = quantity.toString(); // 更新输入框显示
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -79,6 +167,171 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
         title: Text(
           S.current.Product_Catalog,
           style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w600),
+        ),
+        leading: Builder(
+          builder: (context) {
+            return IconButton(
+              icon: Icon(Icons.shopping_cart_outlined),
+              onPressed: () {
+                Scaffold.of(context).openDrawer(); // 左侧点击打开购物车
+              },
+            );
+          },
+        ),
+      ),
+      drawer: CustomDrawer(
+        drawerWidth: 350.0,
+        child: Drawer(
+          child: SafeArea( // 添加 SafeArea 来避免状态栏覆盖内容
+            child: Column(
+              children: [
+                // 在购物车 Drawer 中
+                Expanded(
+                  child: cart.itemCount == 0
+                      ? const Center(child: Text('购物车是空的'))
+                      : ListView.builder(
+                    itemCount: cart.itemCount,
+                    itemBuilder: (context, index) {
+                      final product = cart.items[index]; // 使用新的 items getter
+                      int quantity = cart.getQuantity(product);
+
+                      return Card(
+                        margin: const EdgeInsets.all(8.0),
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Row(
+                            children: [
+                              // 商品图片
+                              Image.network(
+                                product.photo,
+                                width: 50,
+                                height: 50,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Image.asset(
+                                      'assets/images/404.jpg',
+                                      width: 50,
+                                      height: 50); // 占位图
+                                },
+                              ),
+                              const SizedBox(width: 8.0), // 图片与文字的间隔
+                              // 商品信息及数量控制
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      product.name,
+                                      style: const TextStyle(fontWeight: FontWeight.w500),
+                                    ),
+                                    const SizedBox(height: 4.0), // 名称与价格的间隔
+                                    // 商品数量控制部分
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          "\$${product.price.toStringAsFixed(2)}",
+                                          style: const TextStyle(
+                                              color: Color(0xff444650),
+                                              fontWeight: FontWeight.bold),
+                                        ),
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            IconButton(
+                                              icon: const Icon(Icons.remove, color: Colors.grey, size: 18),
+                                              padding: EdgeInsets.zero,
+                                              constraints: const BoxConstraints(),
+                                              onPressed: quantity > 1
+                                                  ? () {
+                                                setState(() {
+                                                  cart.remove(product);
+                                                });
+                                              }
+                                                  : null, // 仅当数量大于1时允许减少
+                                            ),
+                                            Container(
+                                              width: 25,
+                                              alignment: Alignment.center,
+                                              child: Text(
+                                                quantity.toString(),
+                                                style: const TextStyle(fontSize: 14),
+                                              ),
+                                            ),
+                                            IconButton(
+                                              icon: Icon(Icons.add_circle_sharp, color: Colors.grey),
+                                              padding: EdgeInsets.all(0),
+                                              onPressed: () {
+                                                setState(() {
+                                                  cart.add(product); // 仅更新购物车，不要导致整个页面重建
+                                                });
+                                              },
+                                            ),
+                                            IconButton(
+                                              icon: const Icon(Icons.delete, color: Colors.red, size: 18),
+                                              padding: EdgeInsets.zero,
+                                              constraints: const BoxConstraints(),
+                                              onPressed: () {
+                                                setState(() {
+                                                  cart.remove(product); // 移除商品
+                                                });
+                                              },
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                // 总价与去结算按钮
+                Container(
+                  padding: const EdgeInsets.all(16.0),
+                  decoration: BoxDecoration(
+                    border: Border(top: BorderSide(color: Colors.grey[200]!)),
+                    color: Colors.white,
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            "总价: \$${cart.totalPrice.toStringAsFixed(2)}",
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 18),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8.0), // 总价与按钮间距
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            // 处理去结算操作
+                          },
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 12.0),
+                            backgroundColor: Colors.blueAccent,
+                          ),
+                          child: const Text(
+                            '去结算',
+                            style: TextStyle(fontSize: 16),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
       body: Column(
@@ -89,10 +342,11 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                 vertical: 8.0, horizontal: 8.0), // 缩小上下内边距
             child: TextField(
               decoration: InputDecoration(
-                hintText: '輸入商品ID/品牌/名稱',
-                hintStyle: TextStyle(color: Colors.grey), // 设置提示文字为淡灰色
-                prefixIcon:
-                    Icon(Icons.search, color: Colors.grey), // 设置搜索图标为淡灰色
+                hintText: '输入商品ID/品牌/名称',
+                hintStyle: TextStyle(color: Colors.grey),
+                // 设置提示文字为淡灰色
+                prefixIcon: Icon(Icons.search, color: Colors.grey),
+                // 设置搜索图标为淡灰色
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(vertical: 8.0),
               ),
@@ -143,6 +397,8 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                     itemCount: productList.length,
                     itemBuilder: (context, index) {
                       final product = productList[index];
+                      int quantity = cart.getQuantity(product); // 获取当前商品的数量
+
                       return Card(
                         margin: const EdgeInsets.all(8.0),
                         child: Padding(
@@ -174,7 +430,7 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                                       overflow:
                                           TextOverflow.ellipsis, // 溢出时显示省略号
                                     ),
-                                    // 下层：价格和添加图标
+                                    // 下层：价格和数量控制
                                     Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
@@ -186,8 +442,80 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                                             fontWeight: FontWeight.bold,
                                           ),
                                         ),
-                                        const Icon(Icons.add_circle_sharp,
-                                            color: Color(0xffFFE351)),
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            if (quantity > 0) ...[
+                                              // 减少按钮
+                                              IconButton(
+                                                icon: Icon(Icons.remove,
+                                                    color: Colors.grey),
+                                                padding: EdgeInsets.all(
+                                                    0), // 去除内边距，按钮无间隙
+                                                onPressed: () {
+                                                  updateCartQuantity(product,
+                                                      quantity - 1); // 更新数量
+                                                },
+                                              ),
+                                              // 动态宽度输入框
+                                              IntrinsicWidth(
+                                                child: TextField(
+                                                  controller: controllers[
+                                                      product.reference],
+                                                  maxLength:
+                                                      5, // 限制最大字符长度为4（最大值9999）
+                                                  inputFormatters: [
+                                                    FilteringTextInputFormatter
+                                                        .digitsOnly, // 只允许输入数字
+                                                  ],
+                                                  decoration:
+                                                      const InputDecoration(
+                                                    border:
+                                                        InputBorder.none, // 无边框
+                                                    counterText: "", // 隐藏字符计数器
+                                                    isDense: true, // 使输入框高度更小
+                                                    contentPadding:
+                                                        EdgeInsets.symmetric(
+                                                            vertical: 5,
+                                                            horizontal:
+                                                                0), // 无横向边距
+                                                  ),
+                                                  textAlign:
+                                                      TextAlign.center, // 中心对齐
+                                                  keyboardType: TextInputType
+                                                      .number, // 数字输入
+                                                  onChanged: (value) {
+                                                    // 实时限制输入值为 0 到 9999
+                                                    int quantity =
+                                                        int.tryParse(value) ??
+                                                            0;
+                                                    if (quantity > 9999) {
+                                                      quantity = 9999;
+                                                      controllers[product
+                                                                  .reference]
+                                                              ?.text =
+                                                          quantity
+                                                              .toString(); // 强制更新为9999
+                                                    }
+                                                    updateCartQuantity(product,
+                                                        quantity); // 实时更新购物车数量
+                                                  },
+                                                ),
+                                              ),
+                                            ],
+                                            // 增加按钮
+                                            IconButton(
+                                              icon: Icon(Icons.add_circle_sharp,
+                                                  color: Colors.grey),
+                                              padding: EdgeInsets.all(
+                                                  0), // 去除内边距，按钮无间隙
+                                              onPressed: () {
+                                                updateCartQuantity(product,
+                                                    quantity + 1); // 更新数量
+                                              },
+                                            ),
+                                          ],
+                                        ),
                                       ],
                                     ),
                                   ],
