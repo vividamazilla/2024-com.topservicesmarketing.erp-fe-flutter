@@ -140,6 +140,15 @@ class S {
     );
   }
 
+  String get Upload2 {
+    return Intl.message(
+      '上传',
+      name: 'Upload2',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `統計`
   String get Statistics {
     return Intl.message(

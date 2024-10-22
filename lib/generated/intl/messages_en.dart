@@ -82,6 +82,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "Total_price": MessageLookupByLibrary.simpleMessage("*總價"),
         "Total_price2": MessageLookupByLibrary.simpleMessage("總價"),
         "Upload": MessageLookupByLibrary.simpleMessage("贈品記錄"),
+        "Upload2": MessageLookupByLibrary.simpleMessage("上传"),
         "Upload_goods_for_sale": MessageLookupByLibrary.simpleMessage("保存贈品記錄"),
         "Upload_pic_tips":
             MessageLookupByLibrary.simpleMessage("（需将售出产品与赠品/优惠券发一起拍照）"),

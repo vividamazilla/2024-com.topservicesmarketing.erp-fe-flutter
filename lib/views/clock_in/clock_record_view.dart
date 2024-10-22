@@ -1,3 +1,4 @@
+
 import 'package:tsm/tools.dart';
 import 'package:tsm/widgets/painters/point_line_painter.dart';
 import 'package:intl/intl.dart'; // 格式化日期
@@ -15,6 +16,7 @@ class ClockRecordView extends StatefulWidget {
 class _ClockRecordViewState extends State<ClockRecordView> {
   String number = "0";
   DateTime selectedDate = DateTime.now(); // 存储选定日期
+  List<ClockDetailModel> details = [];
 
   @override
   void initState() {
@@ -24,36 +26,42 @@ class _ClockRecordViewState extends State<ClockRecordView> {
 
   Future<void> fetchGetClockRecord() async {
     // 获取选中日期的00:00和24:00的时间戳
-    int from = DateTime(selectedDate.year, selectedDate.month, selectedDate.day)
+    int from_timestamp = DateTime(selectedDate.year, selectedDate.month, selectedDate.day)
         .millisecondsSinceEpoch;
-    int to = DateTime(
-            selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59)
+    int to_timestamp = DateTime(
+        selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59)
         .millisecondsSinceEpoch;
 
     final response =
-        await BaseRequest().toGet('/staff/roster/from/$from/to/$to');
+    await BaseRequest().toGet('/staff/attendance/from/$from_timestamp/to/$to_timestamp');
 
-    if (response != null &&
-        response.statusCode == 200 &&
-        response.data != null) {
-      final Map<String, dynamic> data = response.data;
+    if (response != null && response.statusCode == 200 && response.data is List) {
+      final List<dynamic> data = response.data;
 
       setState(() {
-        // 更新 number 和 details
+        number = data.length.toString();
+        details = data.map((item) {
+          final campaignZone = item['campaignZone'] as Map<String, dynamic>;
+          final store = campaignZone['store'] as Map<String, dynamic>;
+          final clockType = item['clockType'] == 'CLOCK_IN' ? '上班' : '下班';
+          final clockTime = DateFormat('HH:mm').format(DateTime.fromMillisecondsSinceEpoch(item['clock']));
+          return ClockDetailModel(
+            label: '$clockType  $clockTime',
+            address: '${store['name']} - ${campaignZone['name']}',
+            clock: item['clock'],
+          );
+        }).toList();
+
+        // 按照 clock 时间戳进行排序
+        details.sort((a, b) => a.clock.compareTo(b.clock));
       });
     } else {
       setState(() {
-        // 请求失败时处理逻辑
+        number = "0";
+        details = [];
       });
     }
   }
-
-  List<ClockDetailModel> details = [
-    ClockDetailModel(
-        label: "上班  09:25", address: "广州市黄埔大道东美林Live天美林Live天地山姆超市B區"),
-    ClockDetailModel(
-        label: "下班  06:10", address: "广州市黄埔大道东美林Live天美林Live天地山姆超市B區"),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +121,7 @@ class _ClockRecordViewState extends State<ClockRecordView> {
                     child: Column(
                       children: List.generate(
                         details.length,
-                        (index) {
+                            (index) {
                           return Container(
                             margin: EdgeInsets.only(
                                 bottom: index != details.length - 1 ? 41.w : 0),
@@ -132,7 +140,7 @@ class _ClockRecordViewState extends State<ClockRecordView> {
                                   constraints: BoxConstraints(maxWidth: 280.w),
                                   child: Column(
                                     crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         details[index].label,
@@ -168,6 +176,7 @@ class _ClockRecordViewState extends State<ClockRecordView> {
 class ClockDetailModel {
   String label;
   String address;
+  int clock; // 新增字段，用于存储时间戳
 
-  ClockDetailModel({this.label = "", this.address = ""});
+  ClockDetailModel({this.label = "", this.address = "", this.clock = 0});
 }

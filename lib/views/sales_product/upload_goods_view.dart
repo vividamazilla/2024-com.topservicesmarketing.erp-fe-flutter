@@ -94,8 +94,7 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
     try {
       if (campaignZoneJson != null) {
         campaignZone = jsonDecode(campaignZoneJson) as Map<String, dynamic>;
-        //reference = campaignZone['reference'] ?? ''; // 提取 store 的 reference
-        reference = '9d0a9c70-ffce-11ee-8873-acde48001122'; // 这里是硬编码的参考，按需修改
+        reference = campaignZone['reference'] ?? ''; // 提取 store 的 reference
       } else {
         debugPrint('No campaignZone_data found in SharedPreferences.');
         return; // 如果没有找到数据，直接返回

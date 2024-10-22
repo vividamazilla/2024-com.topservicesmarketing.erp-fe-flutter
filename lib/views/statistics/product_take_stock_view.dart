@@ -37,8 +37,7 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
     try {
       if (campaignZoneJson != null) {
         campaignZone = jsonDecode(campaignZoneJson) as Map<String, dynamic>;
-        reference =
-            '9d0a9c70-ffce-11ee-8873-acde48001122'; // 这里应该是你从 campaignZone 中获取的唯一标识
+        reference = campaignZone['reference'] ?? '';
       } else {
         debugPrint('No campaignZone_data found in SharedPreferences.');
         return;
@@ -199,8 +198,7 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
     try {
       if (campaignZoneJson != null) {
         campaignZone = jsonDecode(campaignZoneJson) as Map<String, dynamic>;
-        reference =
-            '9d0a9c70-ffce-11ee-8873-acde48001122'; // 这里应该是你从 campaignZone 中获取的唯一标识
+        reference = campaignZone['reference'] ?? '';
       } else {
         debugPrint('No campaignZone_data found in SharedPreferences.');
         return;
