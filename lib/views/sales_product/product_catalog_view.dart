@@ -320,6 +320,38 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
     }
   }
 
+  Future<void> searchProduct(String query) async {
+    try {
+      // 根据是否有查询参数决定是否传递参数
+      final parameters = query.isNotEmpty ? {'q': query} : null;
+
+      // 调用toGet方法获取商品数据
+      final response = await BaseRequest().toGet('/misc/type/product', parameters: parameters);
+
+      if (response != null && response.data is List) {
+        // 清空之前的产品列表以避免重复数据
+        productList.clear();
+
+        // 从API响应中解析产品列表
+        productList = (response.data as List)
+            .map((item) => Product.fromJson(item)) // 确保你实现了 fromJson 方法
+            .toList();
+
+        // 为每个产品创建一个对应的 TextEditingController
+        for (var product in productList) {
+          controllers[product.reference] = TextEditingController();
+        }
+
+        // 更新UI状态
+        setState(() {}); // 更新UI以反映新的产品列表
+      } else {
+        debugPrint('Unexpected response structure: ${response?.data}');
+      }
+    } catch (e) {
+      debugPrint('Failed to fetch products: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -515,13 +547,14 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
               decoration: InputDecoration(
                 hintText: '输入商品ID/品牌/名称',
                 hintStyle: TextStyle(color: Colors.grey),
-                // 设置提示文字为淡灰色
                 prefixIcon: Icon(Icons.search, color: Colors.grey),
-                // 设置搜索图标为淡灰色
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(vertical: 8.0),
               ),
-            ),
+              onChanged: (value) {
+                searchProduct(value); // 当文本改变时调用searchProduct方法
+              },
+            )
           ),
 
           // 横向分类列表
