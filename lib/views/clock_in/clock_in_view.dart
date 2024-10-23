@@ -2,7 +2,10 @@ import 'dart:async'; // 添加 Timer 相关库
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart'; // 用于格式化时间
+import 'package:latlong2/latlong.dart';
 import 'package:tsm/tools.dart';
 import 'package:tsm/views/clock_in/clock_record_view.dart';
 import 'package:tsm/views/clock_in/photos_clock_in_view.dart';
@@ -26,6 +29,10 @@ class _ClockInViewState extends State<ClockInView> {
   String userIdentifier = '加载中...';
   String _currentTime = '加载中...'; // 实时时间显示
   Timer? _timer; // 定义计时器
+  Position? _currentPosition;
+  LatLng? _mapCenter;
+  MapController _mapController = MapController(); // 添加 MapController
+  double _zoomLevel = 16.0; // 添加缩放级别
 
   List<ClockInItem> clockList = [
     ClockInItem(label: "上班 3:00PM", isComplete: true),
@@ -38,6 +45,50 @@ class _ClockInViewState extends State<ClockInView> {
     fetchGetUser();
     fetchStoredAddresses();
     _startClock(); // 开始时间更新
+    _getCurrentLocation();
+    _initializeLocation();
+  }
+
+  Future<void> _getCurrentLocation() async {
+    bool serviceEnabled;
+    LocationPermission permission;
+
+    // 检查位置服务是否启用
+    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      print('Location services are disabled.');
+      return Future.error('Location services are disabled.');
+    }
+
+    permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        print('Location permissions are denied.');
+        return Future.error('Location permissions are denied');
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      print('Location permissions are permanently denied.');
+      return Future.error(
+          'Location permissions are permanently denied, we cannot request permissions.');
+    }
+
+    // 获取当前位置
+    try {
+      final position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+
+      setState(() {
+        _currentPosition = position;
+        _mapCenter = LatLng(position.latitude, position.longitude);
+      });
+    } catch (e) {
+      print('Error getting current position: $e');
+      return Future.error(e);
+    }
   }
 
   @override
@@ -88,6 +139,16 @@ class _ClockInViewState extends State<ClockInView> {
       setState(() {
         userName = '获取失败';
         userIdentifier = '获取失败';
+      });
+    }
+  }
+
+  Future<void> _initializeLocation() async {
+    await _getCurrentLocation();  // 获取当前位置
+    if (_currentPosition != null) {
+      setState(() {
+        _mapCenter = LatLng(_currentPosition!.latitude, _currentPosition!.longitude);
+        _mapController.move(_mapCenter!, _zoomLevel);  // 设置地图中心为当前位置
       });
     }
   }
@@ -267,23 +328,91 @@ class _ClockInViewState extends State<ClockInView> {
 
   Widget buildMapWidget() {
     return Container(
-      child: Column(
-        children: [
-          Container(
-            margin: EdgeInsets.only(top: 27.w, bottom: 27.w),
-            child: Text(S.current.Clock_in_tips), //todo isAddress confirm
+      child: Column(children: [
+        Container(
+          margin: EdgeInsets.only(top: 27.w, bottom: 27.w),
+          child: Text(S.current.Clock_in_tips), //todo isAddress confirm
+        ),
+        // Map widget using flutter_map
+        Container(
+          margin: EdgeInsets.only(left: 16.w, right: 16.w, top: 20.w),
+          height: 170.w,
+          decoration: BoxDecoration(
+            border: Border.all(color: const Color(0xffEFEFEF), width: 1.w),
+            borderRadius: BorderRadius.circular(4.w),
           ),
-          //todo Map
-          Container(
-            margin: EdgeInsets.only(top: 12.w, left: 15.w, right: 15.w),
-            height: 139.w,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6.w),
-              color: Colors.grey,
-            ),
+          child: Stack(
+            children: [
+              FlutterMap(
+                options: MapOptions(
+                  center: _mapCenter ?? LatLng(0, 0),
+                  zoom: _zoomLevel,
+                ),
+                mapController: _mapController,
+                children: [
+                  TileLayer(
+                    urlTemplate: "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
+                    subdomains: ['a', 'b', 'c'],
+                  ),
+                  if (_mapCenter != null)
+                    MarkerLayer(
+                      markers: [
+                        Marker(
+                          point: _mapCenter!,
+                          builder: (context) => const Icon(
+                            Icons.location_pin,
+                            size: 30,
+                            color: Colors.red,
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+              // 放大、缩小、回到当前位置的按钮
+              Positioned(
+                right: 10.w,
+                bottom: 10.w,
+                child: Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.zoom_in),
+                      onPressed: () {
+                        setState(() {
+                          _zoomLevel += 1;
+                          _mapController.move(_mapCenter!, _zoomLevel);
+                        });
+                      },
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.zoom_out),
+                      onPressed: () {
+                        setState(() {
+                          _zoomLevel -= 1;
+                          _mapController.move(_mapCenter!, _zoomLevel);
+                        });
+                      },
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.my_location),
+                      onPressed: () async {
+                        await _getCurrentLocation();
+                        if (_currentPosition != null) {
+                          setState(() {
+                            _mapCenter = LatLng(_currentPosition!.latitude,
+                                _currentPosition!.longitude);
+                            _mapController.move(_mapCenter!, _zoomLevel);
+                          });
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        )
+      ]),
     );
   }
 

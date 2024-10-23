@@ -133,7 +133,8 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
   }
 
   void takePhoto() async {
-    final pickedFile = await ImagePicker().pickImage(source: ImageSource.camera);
+    final pickedFile =
+        await ImagePicker().pickImage(source: ImageSource.camera);
     if (pickedFile != null) {
       setState(() {
         photoFile = pickedFile;
@@ -192,8 +193,11 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
                   decoration: const BoxDecoration(
                       shape: BoxShape.circle, color: Color(0xffD9D9D9)),
                   child: Text(
-                    photoFile != null ? S.current.Upload2 : S.current.Take_photo,
-                    style: TextStyle(fontSize: 20.0, fontWeight: FontWeight.w600),
+                    photoFile != null
+                        ? S.current.Upload2
+                        : S.current.Take_photo,
+                    style:
+                        TextStyle(fontSize: 20.0, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
