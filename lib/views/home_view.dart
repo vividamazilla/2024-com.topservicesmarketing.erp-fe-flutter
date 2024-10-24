@@ -1,6 +1,9 @@
 import 'dart:convert';
 
 import 'package:card_swiper/card_swiper.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:tsm/tools.dart';
 import 'package:tsm/views/clock_in/clock_in_view.dart';
 import 'package:tsm/views/sales_product/product_catalog_view.dart';
@@ -34,6 +37,11 @@ class _HomeViewState extends State<HomeView> {
   List swiperList = [];
   List<Product> productList = [];
   SwiperController sc = SwiperController();
+  Position? _currentPosition;
+  LatLng? _mapCenter;
+  MapController _mapController = MapController(); // 添加 MapController
+  double _zoomLevel = 16.0; // 添加缩放级别
+
   List<FunctionalItem> functionalAreaList = [
     FunctionalItem(
         image: Assets.iconsLocationFilled, label: S.current.Clock_in),
@@ -62,6 +70,54 @@ class _HomeViewState extends State<HomeView> {
     fetchStoredAddresses(); // 初始化时获取数据
     fetchCampaignPhotos();
     fetchProducts();
+    _getCurrentLocation();
+    _initializeLocation();
+  }
+
+  Future<void> _getCurrentLocation() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    // 检查存储的数据
+    String? campaignZoneJson = prefs.getString('campaignZone_data');
+    print("Stored campaignZone_data: $campaignZoneJson");
+
+    setState(() {
+      // 检查并解析 JSON 字符串为 Map
+      Map<String, dynamic>? campaignZone = campaignZoneJson != null
+          ? jsonDecode(campaignZoneJson) as Map<String, dynamic>
+          : null;
+
+      if (campaignZone == null) {
+        print("Campaign zone data is null");
+        return; // 数据为空，直接返回
+      }
+
+      // 从解析后的对象中提取 store 的数据
+      Map<String, dynamic>? store = campaignZone['store'] as Map<String, dynamic>?;
+      if (store == null) {
+        print("Store data is null");
+        return; // store 数据为空，直接返回
+      }
+
+      // 提取 geoLatitude 和 geoLongitude
+      var latitude = store['geoLatitude'] ?? 0.0; // 确保有默认值
+      var longitude = store['geoLongitude'] ?? 0.0; // 确保有默认值
+
+      // 将经纬度转换为 LatLng 对象
+      _mapCenter = LatLng(latitude, longitude);
+      print("Current location: Latitude: $latitude, Longitude: $longitude");
+      print("Map Center: $_mapCenter");
+    });
+  }
+
+
+  Future<void> _initializeLocation() async {
+    await _getCurrentLocation();  // 获取当前位置
+    setState(() {
+      if (_mapCenter != null) {
+        _mapController.move(_mapCenter!, _zoomLevel);  // 设置地图中心为当前位置
+      }
+    });
   }
 
   Future<void> fetchStoredAddresses() async {
@@ -366,6 +422,74 @@ class _HomeViewState extends State<HomeView> {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(6.w),
         color: Colors.white,
+      ),
+      child: Stack(
+        children: [
+          FlutterMap(
+            options: MapOptions(
+              center: _mapCenter ?? LatLng(0, 0), // 初始值可能为 (0,0)
+              zoom: _zoomLevel,
+            ),
+            mapController: _mapController,
+            children: [
+              TileLayer(
+                urlTemplate: "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
+                subdomains: ['a', 'b', 'c'],
+              ),
+              if (_mapCenter != null)
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: _mapCenter!,
+                      builder: (context) => const Icon(
+                        Icons.location_pin,
+                        size: 30,
+                        color: Colors.red,
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+          // 放大、缩小、回到当前位置的按钮
+          Positioned(
+            right: 10.w,
+            bottom: 10.w,
+            child: Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.zoom_in),
+                  onPressed: () {
+                    setState(() {
+                      _zoomLevel += 1;
+                      _mapController.move(_mapCenter!, _zoomLevel);
+                    });
+                  },
+                ),
+                IconButton(
+                  icon: const Icon(Icons.zoom_out),
+                  onPressed: () {
+                    setState(() {
+                      _zoomLevel -= 1;
+                      _mapController.move(_mapCenter!, _zoomLevel);
+                    });
+                  },
+                ),
+                IconButton(
+                  icon: const Icon(Icons.my_location),
+                  onPressed: () async {
+                    await _getCurrentLocation();
+                    if (_mapCenter != null) {
+                      setState(() {
+                        _mapController.move(_mapCenter!, _zoomLevel);
+                      });
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

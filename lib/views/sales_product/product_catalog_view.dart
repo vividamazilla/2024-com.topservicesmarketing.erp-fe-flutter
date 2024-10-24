@@ -14,7 +14,8 @@ class Cart {
     final reference = product.reference;
     if (products.containsKey(reference)) {
       _itemQuantities.update(reference, (value) => value + 1);
-      print('Updated quantity for ${product.name}: Old Quantity: ${_itemQuantities[reference]! - 1}, New Quantity: ${_itemQuantities[reference]}');
+      print(
+          'Updated quantity for ${product.name}: Old Quantity: ${_itemQuantities[reference]! - 1}, New Quantity: ${_itemQuantities[reference]}');
     } else {
       products[reference] = product;
       _itemQuantities[reference] = 1;
@@ -31,7 +32,8 @@ class Cart {
       print('Removed product: ${product.name}');
     } else {
       if (_itemQuantities.containsKey(reference)) {
-        print('Updating quantity for ${product.name}: Old Quantity: ${_itemQuantities[reference]}, New Quantity: $quantity');
+        print(
+            'Updating quantity for ${product.name}: Old Quantity: ${_itemQuantities[reference]}, New Quantity: $quantity');
       } else {
         print('Adding new product: ${product.name} with quantity: $quantity');
         products[reference] = product; // 只有当商品不存在时才添加新的商品实例
@@ -69,7 +71,8 @@ class Cart {
     _itemQuantities.forEach((reference, quantity) {
       final product = products[reference];
       if (product != null) {
-        print('Product: ${product.name}, Quantity: $quantity, Price: \$${product.price.toStringAsFixed(2)}');
+        print(
+            'Product: ${product.name}, Quantity: $quantity, Price: \$${product.price.toStringAsFixed(2)}');
       }
     });
   }
@@ -273,10 +276,10 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
           // 成功处理后的逻辑
           // 例如，跳转到结算页面
           Navigator.of(context).pop(); // 关闭加载指示器
-
         } else {
           // 处理错误情况
-          debugPrint('Failed to submit order: ${response?.statusCode} - ${response?.data}');
+          debugPrint(
+              'Failed to submit order: ${response?.statusCode} - ${response?.data}');
           Navigator.of(context).pop(); // 关闭加载指示器
           showDialog(
             context: context,
@@ -326,7 +329,8 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
       final parameters = query.isNotEmpty ? {'q': query} : null;
 
       // 调用toGet方法获取商品数据
-      final response = await BaseRequest().toGet('/misc/type/product', parameters: parameters);
+      final response = await BaseRequest()
+          .toGet('/misc/type/product', parameters: parameters);
 
       if (response != null && response.data is List) {
         // 清空之前的产品列表以避免重复数据
@@ -384,116 +388,152 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                   child: cart.itemCount == 0
                       ? const Center(child: Text('购物车是空的'))
                       : ListView.builder(
-                    itemCount: cart.items.length,
-                    itemBuilder: (context, index) {
-                      final product = cart.items[index]; // 从 cart.items 获取商品
-                      int quantity = cart.getQuantity(product);
+                          itemCount: cart.items.length,
+                          itemBuilder: (context, index) {
+                            final product =
+                                cart.items[index]; // 从 cart.items 获取商品
+                            int quantity = cart.getQuantity(product);
 
-                      return quantity > 0
-                          ?Card(
-                        margin: const EdgeInsets.all(8.0),
-                        child: Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Row(
-                            children: [
-                              Image.network(
-                                product.photo,
-                                width: 50,
-                                height: 50,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return Image.asset(
-                                    'assets/images/404.jpg',
-                                    width: 50,
-                                    height: 50,
-                                  );
-                                },
-                              ),
-                              const SizedBox(width: 8.0),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      product.name,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w500,
+                            return quantity > 0
+                                ? Card(
+                                    margin: const EdgeInsets.all(8.0),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(8.0),
+                                      child: Row(
+                                        children: [
+                                          Image.network(
+                                            product.photo,
+                                            width: 50,
+                                            height: 50,
+                                            errorBuilder:
+                                                (context, error, stackTrace) {
+                                              return Image.asset(
+                                                'assets/images/404.jpg',
+                                                width: 50,
+                                                height: 50,
+                                              );
+                                            },
+                                          ),
+                                          const SizedBox(width: 8.0),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  product.name,
+                                                  style: const TextStyle(
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 4.0),
+                                                Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    Text(
+                                                      "\$${product.price.toStringAsFixed(2)}",
+                                                      style: const TextStyle(
+                                                        color:
+                                                            Color(0xff444650),
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                    Row(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      children: [
+                                                        IconButton(
+                                                          icon: Icon(
+                                                              Icons.remove,
+                                                              color:
+                                                                  Colors.grey),
+                                                          onPressed: () =>
+                                                              updateCartQuantity(
+                                                                  product,
+                                                                  quantity -
+                                                                      1), // 如果数量为1，禁用减少按钮
+                                                        ),
+                                                        IntrinsicWidth(
+                                                          child: TextField(
+                                                            controller:
+                                                                controllers[product
+                                                                    .reference],
+                                                            maxLength:
+                                                                5, // 限制最大字符长度为4（最大值9999）
+                                                            inputFormatters: [
+                                                              FilteringTextInputFormatter
+                                                                  .digitsOnly, // 只允许输入数字
+                                                            ],
+                                                            decoration:
+                                                                const InputDecoration(
+                                                              border: InputBorder
+                                                                  .none, // 无边框
+                                                              counterText:
+                                                                  "", // 隐藏字符计数器
+                                                              isDense:
+                                                                  true, // 使输入框高度更小
+                                                              contentPadding:
+                                                                  EdgeInsets.symmetric(
+                                                                      vertical:
+                                                                          5,
+                                                                      horizontal:
+                                                                          0), // 无横向边距
+                                                            ),
+                                                            textAlign: TextAlign
+                                                                .center, // 中心对齐
+                                                            keyboardType:
+                                                                TextInputType
+                                                                    .number, // 数字输入
+                                                            onChanged: (value) {
+                                                              int newQuantity =
+                                                                  int.tryParse(
+                                                                          value) ??
+                                                                      0;
+                                                              // 实时限制输入值为 0 到 9999
+                                                              if (newQuantity >
+                                                                  9999) {
+                                                                newQuantity =
+                                                                    9999;
+                                                                controllers[product
+                                                                            .reference]
+                                                                        ?.text =
+                                                                    newQuantity
+                                                                        .toString(); // 强制更新为9999
+                                                              }
+                                                              updateCartQuantity(
+                                                                  product,
+                                                                  newQuantity); // 实时更新购物车数量
+                                                            },
+                                                          ),
+                                                        ),
+                                                        IconButton(
+                                                          icon: Icon(
+                                                              Icons
+                                                                  .add_circle_sharp,
+                                                              color:
+                                                                  Colors.grey),
+                                                          onPressed: () =>
+                                                              updateCartQuantity(
+                                                                  product,
+                                                                  quantity + 1),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                    const SizedBox(height: 4.0),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          "\$${product.price.toStringAsFixed(2)}",
-                                          style: const TextStyle(
-                                            color: Color(0xff444650),
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                        Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            IconButton(
-                                              icon: Icon(Icons.remove, color: Colors.grey),
-                                              onPressed: () => updateCartQuantity(product, quantity - 1), // 如果数量为1，禁用减少按钮
-                                            ),
-                                            IntrinsicWidth(
-                                              child: TextField(
-                                                controller: controllers[product.reference],
-                                                maxLength: 5, // 限制最大字符长度为4（最大值9999）
-                                                inputFormatters: [
-                                                  FilteringTextInputFormatter
-                                                      .digitsOnly, // 只允许输入数字
-                                                ],
-                                                decoration:
-                                                const InputDecoration(
-                                                  border:
-                                                  InputBorder.none, // 无边框
-                                                  counterText: "", // 隐藏字符计数器
-                                                  isDense: true, // 使输入框高度更小
-                                                  contentPadding:
-                                                  EdgeInsets.symmetric(
-                                                      vertical: 5,
-                                                      horizontal:
-                                                      0), // 无横向边距
-                                                ),
-                                                textAlign:
-                                                TextAlign.center, // 中心对齐
-                                                keyboardType: TextInputType
-                                                    .number, // 数字输入
-                                                onChanged: (value) {
-                                                  int newQuantity = int.tryParse(value) ?? 0;
-                                                  // 实时限制输入值为 0 到 9999
-                                                  if (newQuantity > 9999) {
-                                                    newQuantity = 9999;
-                                                    controllers[product
-                                                        .reference]
-                                                        ?.text =
-                                                        newQuantity
-                                                            .toString(); // 强制更新为9999
-                                                  }
-                                                  updateCartQuantity(product,
-                                                      newQuantity); // 实时更新购物车数量
-                                                },
-                                              ),
-                                            ),
-                                            IconButton(
-                                              icon: Icon(Icons.add_circle_sharp, color: Colors.grey),
-                                              onPressed: () => updateCartQuantity(product, quantity + 1),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
+                                  )
+                                : Container();
+                          },
                         ),
-                      ): Container();
-                    },
-                  ),
                 ),
                 // 总价与去结算按钮
                 Container(
@@ -541,21 +581,20 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
         children: [
           // 搜索框
           Padding(
-            padding: const EdgeInsets.symmetric(
-                vertical: 8.0, horizontal: 8.0), // 缩小上下内边距
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: '输入商品ID/品牌/名称',
-                hintStyle: TextStyle(color: Colors.grey),
-                prefixIcon: Icon(Icons.search, color: Colors.grey),
-                border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(vertical: 8.0),
-              ),
-              onChanged: (value) {
-                searchProduct(value); // 当文本改变时调用searchProduct方法
-              },
-            )
-          ),
+              padding: const EdgeInsets.symmetric(
+                  vertical: 8.0, horizontal: 8.0), // 缩小上下内边距
+              child: TextField(
+                decoration: InputDecoration(
+                  hintText: '输入商品ID/品牌/名称',
+                  hintStyle: TextStyle(color: Colors.grey),
+                  prefixIcon: Icon(Icons.search, color: Colors.grey),
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 8.0),
+                ),
+                onChanged: (value) {
+                  searchProduct(value); // 当文本改变时调用searchProduct方法
+                },
+              )),
 
           // 横向分类列表
           Container(

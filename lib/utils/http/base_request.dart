@@ -37,7 +37,8 @@ class BaseRequest {
 
     if (savedToken != null) {
       dio.options.headers['Authorization'] = 'Bearer $savedToken';
-      dio.options.headers['Authorization'] = 'Bearer 34b586fb-6bb7-4608-92d8-f0e9f48af014';
+      dio.options.headers['Authorization'] =
+          'Bearer 34b586fb-6bb7-4608-92d8-f0e9f48af014';
     } else {
       String username = '26112adb-de6c-4949-99a2-aba0b3cda040';
       String password = '4edfe0dd-f86d-4e32-a2c7-5b1e6d47547f';
