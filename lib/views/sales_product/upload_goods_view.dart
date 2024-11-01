@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tsm/tools.dart';
 import 'package:http/http.dart' as http;
+import '../../model/campaignGift.dart';
 import '../../model/product.dart';
 import '../../utils/http/base_request.dart';
 
@@ -24,8 +25,9 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
   String salesman = "KazKaz";
   String userName = '加载中...';
   String userIdentifier = '加载中...';
-  List<Product> productList = [];
-
+  List<CampaignGift> productList = [];
+  String? selectedValue;
+  
   Duration selectedDuration = const Duration(); // 用于存储选择的时间
   String giftQuantity = '';
   String? Giveaway;
@@ -87,38 +89,34 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
     final prefs = await SharedPreferences.getInstance();
     String reference = '';
 
-    // 获取存储的 JSON 字符串
-    String? campaignZoneJson = prefs.getString('campaignZone_data');
-    Map<String, dynamic>? campaignZone;
+    String? campaignJson = prefs.getString('campaign_data');
+    Map<String, dynamic>? campaign;
 
     try {
-      if (campaignZoneJson != null) {
-        campaignZone = jsonDecode(campaignZoneJson) as Map<String, dynamic>;
-        reference = campaignZone['reference'] ?? ''; // 提取 store 的 reference
+      if (campaignJson != null) {
+        campaign = jsonDecode(campaignJson) as Map<String, dynamic>;
+        reference = campaign['reference'];
       } else {
         debugPrint('No campaignZone_data found in SharedPreferences.');
-        return; // 如果没有找到数据，直接返回
+        return;
       }
     } catch (e) {
       debugPrint('Failed to parse campaignZone_data: $e');
-      return; // 如果解析失败，直接返回
+      return;
     }
 
     try {
-      // 第一次请求获取商品列表
-      final response =
-          await BaseRequest().toGet('/campaign/$reference/products');
+      final response = await BaseRequest().toGet('/campaign/$reference/gifts');
 
-      if (response != null && response.data is List) {
-        // 清空之前的产品列表以避免重复数据
-        productList.clear(); // 确保你已经在类中定义了 productList
+      if (response != null && response.data != null) {
+        var dataList = response.data as List;
+        productList.clear(); // 清空之前的产品列表以避免重复数据
 
-        // 从 API 响应中解析产品列表
-        productList = (response.data as List)
-            .map((item) => Product.fromJson(item)) // 确保你实现了 fromJson 方法
-            .toList();
+        // 将每个 item 转换为 CampaignProduct 实例并保存
+        productList = dataList.map((item) {
+          return CampaignGift.fromJson(item);
+        }).toList();
 
-        // 更新 UI 状态
         setState(() {}); // 更新 UI 以反映新的产品列表
       } else {
         debugPrint('Unexpected response structure: ${response?.data}');
@@ -128,10 +126,12 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
     }
   }
 
+
   Future<void> submitForm() async {
     final prefs = await SharedPreferences.getInstance();
     String reference = '';
 
+    // 获取 `campaignZone_data` 信息
     String? campaignZoneJson = prefs.getString('campaignZone_data');
     Map<String, dynamic>? campaignZone = campaignZoneJson != null
         ? jsonDecode(campaignZoneJson) as Map<String, dynamic>
@@ -143,9 +143,10 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
       return;
     }
 
+    // 校验必填字段
     if (selectedDuration.inSeconds == 0 ||
         giftQuantity.isEmpty ||
-        Giveaway == null ||
+        selectedValue == null || // 确保 selectedValue 不为 null
         selectedImage == null) {
       showDialog(
         context: context,
@@ -176,7 +177,7 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
         ),
       });
 
-      // 确保发送的请求是 multipart/form-data 类型
+      // 上传图片请求
       var uploadResponse = await BaseRequest().toPost(
         '/misc/extern/asset/retain',
         data: formData,
@@ -200,23 +201,30 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
 
           int currentTimestamp = DateTime.now().millisecondsSinceEpoch ~/ 1000;
 
-          // 构建表单数据
-          Map<String, dynamic> requestData = {
-            "campaignGift": {
-              "reference": reference,
-            },
-            "geoLatitude": latitude,
-            "geoLongitude": longitude,
-            "geoSystem": "GOOGLE",
-            "giftProof": imageReference,
-            "giftDatetime": currentTimestamp,
-            "giftQuantity": giftQuantity,
-          };
+          // 构建表单数据，确保 `giftGiftDtoList` 为数组
+          final requestData = [
+            {
+              "campaignGift": {
+                "reference": selectedValue, // 确保使用 selectedValue
+              },
+              "geoLatitude": latitude,
+              "geoLongitude": longitude,
+              "geoSystem": "GOOGLE",
+              "giftProof": imageReference,
+              "giftDatetime": currentTimestamp,
+              "giftQuantity": int.parse(giftQuantity) // 确保 giftQuantity 为整数
+            }
+          ];
 
           // 发送表单请求
           var formResponse = await BaseRequest().toPost(
             '/campaign/zone/$reference/gifts',
             data: requestData,
+            options: Options(
+              headers: {
+                "Content-Type": "application/json; charset=utf-8",
+              },
+            ),
           );
 
           if (formResponse != null && formResponse.statusCode == 200) {
@@ -306,8 +314,7 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
   Widget buildProductDetail() {
     return Container(
       margin: EdgeInsets.all(16.w),
-      padding:
-          EdgeInsets.only(left: 14.w, right: 16.w, top: 19.w, bottom: 21.w),
+      padding: EdgeInsets.only(left: 14.w, right: 16.w, top: 19.w, bottom: 21.w),
       decoration: BoxDecoration(
         color: const Color(0xffF7F7F7),
         borderRadius: BorderRadius.circular(8.w),
@@ -369,55 +376,80 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
           buildTextField(S.current.Number_of_pieces, (value) {
             giftQuantity = value;
           }),
-          buildDropdown(S.current.Giveaway, productList, Giveaway, (value) {
+          buildDropdown(S.current.Giveaway, productList, selectedValue, (value) {
             setState(() {
-              Giveaway = value;
+              selectedValue = value;
             });
           }),
         ],
       ),
     );
   }
-
-  Widget buildDropdown(String label, List<Product> productList,
-      String? selectedValue, ValueChanged<String?> onChanged) {
+  Widget buildDropdown(
+      String label,
+      List<CampaignGift> productList,
+      String? selectedValue,
+      ValueChanged<String?> onChanged,
+      ) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-              fontSize: 16.sp, color: const Color(0xff3F3F3F)), // 设置大小和颜色
-          overflow: TextOverflow.ellipsis, // 避免文字超出
-        ),
-        DropdownButton<String>(
-          value: selectedValue,
-          hint: Text(
-            S.current.Please_select,
-            style:
-                TextStyle(fontSize: 16.sp, color: Colors.grey), // 设置提示文本的大小和颜色
-            overflow: TextOverflow.ellipsis, // 避免文字超出
+        Expanded(
+          flex: 6,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 16.sp,
+              color: const Color(0xff3F3F3F),
+            ),
+            overflow: TextOverflow.ellipsis,
           ),
-          iconEnabledColor: Colors.grey, // 设置箭头颜色
-          onChanged: onChanged,
-          items: productList.map<DropdownMenuItem<String>>((Product product) {
-            return DropdownMenuItem<String>(
-              value: product.reference,
-              child: Container(
-                constraints: BoxConstraints(maxWidth: 150.w), // 设置最大宽度
-                child: Text(
-                  product.name,
-                  style: TextStyle(
-                      fontSize: 16.sp, color: Colors.grey), // 设置选项文本的大小和颜色
-                  overflow: TextOverflow.ellipsis, // 避免文字超出
-                ),
+        ),
+        SizedBox(width: 10.w),
+        Expanded(
+          flex: 2,
+          child: DropdownButton<String>(
+            value: selectedValue,
+            hint: Text(
+              S.current.Please_select,
+              style: TextStyle(
+                fontSize: 16.sp,
+                color: Colors.grey,
               ),
-            );
-          }).toList(),
+              overflow: TextOverflow.ellipsis,
+            ),
+            iconEnabledColor: Colors.grey,
+            onChanged: (String? newValue) {
+              setState(() {
+                selectedValue = newValue; // 更新 selectedValue 的值
+                onChanged(newValue); // 调用传入的 onChanged 函数
+                print(selectedValue);
+              });
+            },
+            isExpanded: true,
+            items: productList.map<DropdownMenuItem<String>>((CampaignGift CampaignGift) {
+              return DropdownMenuItem<String>(
+                value: CampaignGift.reference,
+                child: Container(
+                  constraints: BoxConstraints(maxWidth: 150.w),
+                  child: Text(
+                    CampaignGift.name,
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      color: Colors.grey,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
         ),
       ],
     );
   }
+
+
 
   Widget buildTextField(String label, ValueChanged<String> onChanged) {
     return Row(

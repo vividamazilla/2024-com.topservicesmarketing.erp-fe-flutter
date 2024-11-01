@@ -149,6 +149,15 @@ class S {
     );
   }
 
+  String get Edit_profile {
+    return Intl.message(
+      '修改个人资料',
+      name: 'Edit_profile',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `統計`
   String get Statistics {
     return Intl.message(

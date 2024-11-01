@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:tsm/views/sign_login/profile_view.dart';
 import '../../tools.dart';
 import '../../utils/http/base_request.dart';
 import '../clock_in/clock_record_view.dart';
@@ -51,6 +52,16 @@ class _MyPageViewState extends State<MyPageView> {
         userIdentifier = '获取失败';
       });
     }
+  }
+
+  Future<void> fetchExit() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear(); // 清空所有缓存
+    final headers = {
+      'Content-Type': 'application/json; charset=utf-8',
+    };
+    final response = await BaseRequest().toPost('/oauth/revoke');
+
   }
 
   @override
@@ -137,7 +148,7 @@ class _MyPageViewState extends State<MyPageView> {
                   ],
                 ),
                 onTap: () {
-                  // 处理个人资料点击事件
+                  Navigator.pushNamed(context, ProfileView.routeName);
                 },
               ),
             ),
@@ -176,9 +187,7 @@ class _MyPageViewState extends State<MyPageView> {
                     Icon(Icons.arrow_forward_ios, size: 16), // 右箭头图标
                   ],
                 ),
-                onTap: () {
-                  // 处理退出登录点击事件
-                },
+                onTap: ()=>fetchExit(),
               ),
             ),
           ],

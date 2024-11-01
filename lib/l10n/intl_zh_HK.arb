@@ -2,6 +2,7 @@
   "@@locale": "zh_HK",
   "Login": "登入",
   "Email": "郵箱",
+  "Edit_profile":"修改个人资料",
   "Password": "密碼",
   "Forgot_your_password": "忘記密碼",
   "Clock_in_tips_no": "您還未打卡！",

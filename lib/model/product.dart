@@ -1,31 +1,32 @@
+import 'dart:typed_data';
+
 class Product {
   final String reference;
   final String name;
-  final String photo;
+  final String photo; // 确保 photo 是非空 String
   final double price;
   final String stockStatus;
   final int stockQuantity;
-  //final String id; // 添加 id 属性
+  Uint8List? photoData;
 
   Product({
     required this.reference,
     required this.name,
-    required this.photo,
+    required this.photo, // 保持为非空 String
     required this.price,
     required this.stockStatus,
     required this.stockQuantity,
-    //required this.id, // 在构造函数中添加 id
+    this.photoData,
   });
 
   factory Product.fromJson(Map<String, dynamic> json) {
     return Product(
       reference: json['reference'] as String,
       name: json['name'] as String,
-      photo: json['photo'] as String,
-      price: json['price'] as double,
+      photo: json['photo'] as String? ?? "", // 提供默认值
+      price: (json['price'] as num).toDouble(), // 确保 price 为 double
       stockStatus: json['stockStatus'] as String,
       stockQuantity: (json['stockQuantity'] as int?) ?? 0,
-      //id: json['id'].toString(), // 从 JSON 中解析 id
     );
   }
 }

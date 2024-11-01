@@ -15,7 +15,8 @@ import 'package:tsm/views/statistics/product_take_stock_view.dart';
 import 'package:tsm/views/statistics/statistics_view.dart';
 import 'package:tsm/views/statistics/take_stock_view.dart';
 import 'package:tsm/views/statistics/taste_check_view.dart';
-
+import 'package:http/http.dart' as http;
+import '../common/public_keys.dart';
 import '../model/product.dart';
 import '../utils/http/base_request.dart';
 import '../widgets/bottom_navigation_bar.dart';
@@ -93,7 +94,8 @@ class _HomeViewState extends State<HomeView> {
       }
 
       // 从解析后的对象中提取 store 的数据
-      Map<String, dynamic>? store = campaignZone['store'] as Map<String, dynamic>?;
+      Map<String, dynamic>? store =
+          campaignZone['store'] as Map<String, dynamic>?;
       if (store == null) {
         print("Store data is null");
         return; // store 数据为空，直接返回
@@ -110,12 +112,11 @@ class _HomeViewState extends State<HomeView> {
     });
   }
 
-
   Future<void> _initializeLocation() async {
-    await _getCurrentLocation();  // 获取当前位置
+    await _getCurrentLocation(); // 获取当前位置
     setState(() {
       if (_mapCenter != null) {
-        _mapController.move(_mapCenter!, _zoomLevel);  // 设置地图中心为当前位置
+        _mapController.move(_mapCenter!, _zoomLevel); // 设置地图中心为当前位置
       }
     });
   }
@@ -149,19 +150,19 @@ class _HomeViewState extends State<HomeView> {
 
     // 获取存储的 JSON 字符串
     String? campaignZoneJson = prefs.getString('campaignZone_data');
-    // 检查并解析 JSON 字符串为 Map
     Map<String, dynamic>? campaignZone;
 
     try {
       if (campaignZoneJson != null) {
         campaignZone = jsonDecode(campaignZoneJson) as Map<String, dynamic>;
+        print(campaignZone);
         reference = campaignZone['reference'] ?? ''; // 提取 store 的 reference
       } else {
-        debugPrint('No campaignZone_data found in SharedPreferences.');
+        debugPrint('No campaign_data found in SharedPreferences.');
         return; // 如果没有找到数据，直接返回
       }
     } catch (e) {
-      debugPrint('Failed to parse campaignZone_data: $e');
+      debugPrint('Failed to parse campaign_data: $e');
       return; // 如果解析失败，直接返回
     }
 
@@ -175,24 +176,28 @@ class _HomeViewState extends State<HomeView> {
         swiperList.clear();
 
         // 从第一个请求中提取 reference 列表，并转换为 List<String>
+        List<dynamic> photoReferences = response1.data as List<dynamic>;
+
+        // 打印第一次请求的 DTO
+        print('First Request DTO: $photoReferences');
+
+        // 从第一个请求中提取 reference 列表，并转换为 List<String>
         List<String> referenceList = (response1.data as List<dynamic>)
             .map((item) => item['reference'] as String)
             .toList();
-
         // 组合 reference 列表并进行第二次请求
-        for (String photoReference in referenceList) {
+        /*for (String photoReference in referenceList) {
           final response2 =
               await BaseRequest().toGet('/misc/extern/asset/$photoReference');
 
           if (response2 != null && response2.data is Uint8List) {
-            // 假设 response2.data 是 Uint8List 类型的图片数据流
             setState(() {
               swiperList.add(response2.data); // 将图片数据流添加到 swiperList 中
             });
           } else {
             debugPrint('No valid data found for reference: $photoReference');
           }
-        }
+        }*/
       } else {
         debugPrint('Response1 does not contain a valid list of photos.');
       }
@@ -206,14 +211,13 @@ class _HomeViewState extends State<HomeView> {
     String reference = '';
 
     // 获取存储的 JSON 字符串
-    String? campaignZoneJson = prefs.getString('campaignZone_data');
-    Map<String, dynamic>? campaignZone;
+    String? campaignJson = prefs.getString('campaign_data');
+    Map<String, dynamic>? campaign;
 
     try {
-      if (campaignZoneJson != null) {
-        campaignZone = jsonDecode(campaignZoneJson) as Map<String, dynamic>;
-        //reference = campaignZone['reference'] ?? ''; // 提取 store 的 reference
-        reference = '9d0a9c70-ffce-11ee-8873-acde48001122'; // 这里是硬编码的参考，按需修改
+      if (campaignJson != null) {
+        campaign = jsonDecode(campaignJson) as Map<String, dynamic>;
+        reference = campaign['reference'] ?? '';
       } else {
         debugPrint('No campaignZone_data found in SharedPreferences.');
         return; // 如果没有找到数据，直接返回
@@ -225,20 +229,45 @@ class _HomeViewState extends State<HomeView> {
 
     try {
       // 第一次请求获取商品列表
-      final response =
-          await BaseRequest().toGet('/campaign/$reference/products');
+      final response = await BaseRequest().toGet('/campaign/$reference/products');
 
       if (response != null && response.data is List) {
         // 清空之前的产品列表以避免重复数据
-        productList.clear(); // 确保你已经在类中定义了 productList
+        productList.clear();
 
         // 从 API 响应中解析产品列表
         productList = (response.data as List)
-            .map((item) => Product.fromJson(item)) // 确保你实现了 fromJson 方法
+            .map((item) => Product.fromJson(item))
             .toList();
 
+        // 对每个产品的 photo 字段重新请求图片的数据流
+        for (var product in productList) {
+          if (product.photo != null && product.photo!.isNotEmpty) {
+            try {
+              // 使用 http 包直接发送请求
+              var baseUrl= PublicKeys.baseUrl;
+              final response = await http.get(
+                Uri.parse('$baseUrl/misc/extern/asset/${product.photo}'),
+                headers: {
+                  'Accept': 'application/octet-stream',
+                },
+              );
+
+              if (response.statusCode == 200) {
+                // 直接使用二进制数据
+                product.photoData = response.bodyBytes;
+                debugPrint('Successfully retrieved photo data with length: ${product.photoData!.length}');
+              } else {
+                debugPrint('Failed to fetch photo with status: ${response.statusCode}');
+              }
+            } catch (e) {
+              debugPrint('Failed to fetch product photo: $e');
+            }
+          }
+        }
+
         // 更新 UI 状态
-        setState(() {}); // 更新 UI 以反映新的产品列表
+        setState(() {}); // 更新 UI 以反映新的产品列表和图片
       } else {
         debugPrint('Unexpected response structure: ${response?.data}');
       }
@@ -246,7 +275,6 @@ class _HomeViewState extends State<HomeView> {
       debugPrint('Failed to fetch products: $e');
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -265,7 +293,7 @@ class _HomeViewState extends State<HomeView> {
             ),
           ),
           ProductCatalogView(),
-          GiftInventoryView(),
+          ProductCatalogView(),
           MyPageView(),
           // 根据你的实际需求添加更多页面
         ],
@@ -433,7 +461,8 @@ class _HomeViewState extends State<HomeView> {
             mapController: _mapController,
             children: [
               TileLayer(
-                urlTemplate: "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
+                urlTemplate:
+                    "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
                 subdomains: ['a', 'b', 'c'],
               ),
               if (_mapCenter != null)
@@ -569,7 +598,7 @@ class _HomeViewState extends State<HomeView> {
         children: List.generate(productList.length, (index) {
           final product = productList[index]; // 获取当前产品
           return GestureDetector(
-            //onTap: () => productDetail(product), // 点击时查看产品详细信息
+            onTap: () => (), // 点击时查看产品详细信息
             child: Container(
               margin: EdgeInsets.only(bottom: 12.w),
               padding: EdgeInsets.all(12.w),
@@ -582,13 +611,29 @@ class _HomeViewState extends State<HomeView> {
                 children: [
                   Container(
                     margin: EdgeInsets.only(right: 12.w),
-                    child: Image.network(
-                      product.photo, // 使用网络图片
+                    child: product.photoData != null
+                        ? Image.memory(
+                      product.photoData!,
                       width: 88.w,
                       height: 94.w,
                       errorBuilder: (context, error, stackTrace) {
-                        return Image.asset(Assets.images404,
-                            width: 88.w, height: 94.w); // 如果加载失败，显示默认图片
+                        return Image.asset(
+                          Assets.images404,
+                          width: 88.w,
+                          height: 94.w,
+                        ); // 如果加载失败，显示默认图片
+                      },
+                    )
+                        : Image.network(
+                      '/misc/extern/asset/${product.photo}', // 使用网络图片
+                      width: 88.w,
+                      height: 94.w,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Image.asset(
+                          Assets.images404,
+                          width: 88.w,
+                          height: 94.w,
+                        ); // 如果加载失败，显示默认图片
                       },
                     ),
                   ),
@@ -612,8 +657,8 @@ class _HomeViewState extends State<HomeView> {
                               ),
                             ),
                             const Spacer(),
-                            const Icon(Icons.add_circle_sharp,
-                                color: Color(0xffFFE351)),
+                            /*const Icon(Icons.add_circle_sharp,
+                              color: Color(0xffFFE351)),*/
                           ],
                         )
                       ],

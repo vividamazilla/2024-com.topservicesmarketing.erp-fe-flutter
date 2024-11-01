@@ -37,6 +37,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "Count": MessageLookupByLibrary.simpleMessage("數量"),
         "Date": MessageLookupByLibrary.simpleMessage("日期"),
         "Email": MessageLookupByLibrary.simpleMessage("郵箱"),
+        "Edit_profile": MessageLookupByLibrary.simpleMessage("修改个人资料"),
         "Forgot_your_password": MessageLookupByLibrary.simpleMessage("忘記密碼"),
         "Gift_inventory": MessageLookupByLibrary.simpleMessage("贈品盤點"),
         "Giveaway": MessageLookupByLibrary.simpleMessage("*贈品"),

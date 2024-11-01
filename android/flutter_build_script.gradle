@@ -1,0 +1,14 @@
+def flutterProjectRoot = rootProject.projectDir.parentFile.toPath()
+
+// Add the local maven repo to the list of repositories.
+buildscript {
+    repositories {
+        maven {
+            url "file://$flutterProjectRoot/.pub-cache/hosted"
+        }
+        google()
+        mavenCentral()
+    }
+}
+
+apply from: "$flutterProjectRoot/.flutter-plugins/flutter-plugins.gradle"

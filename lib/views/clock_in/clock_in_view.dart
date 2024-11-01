@@ -27,12 +27,18 @@ class _ClockInViewState extends State<ClockInView> {
   String targetAddress = "行銷地址:";
   String userName = '加载中...';
   String userIdentifier = '加载中...';
+  String dutyTimeFrom = '加载中...';
+  String dutyTimeTil = '加载中...';
   String _currentTime = '加载中...'; // 实时时间显示
   Timer? _timer; // 定义计时器
   Position? _currentPosition;
   LatLng? _mapCenter;
   MapController _mapController = MapController(); // 添加 MapController
   double _zoomLevel = 16.0; // 添加缩放级别
+  DateTime selectedDate = DateTime.now();
+  // 初始化变量来存储时间
+  String? clockTimeIN;
+  String? clockTimeOut;
 
   List<ClockInItem> clockList = [
     ClockInItem(label: "上班 3:00PM", isComplete: true),
@@ -43,8 +49,10 @@ class _ClockInViewState extends State<ClockInView> {
   void initState() {
     super.initState();
     fetchGetUser();
+    fetchGetWorkTime();
     fetchStoredAddresses();
     _startClock(); // 开始时间更新
+    fetchGetClockRecord();
     _getCurrentLocation();
     _initializeLocation();
   }
@@ -129,12 +137,29 @@ class _ClockInViewState extends State<ClockInView> {
     if (response != null &&
         response.statusCode == 200 &&
         response.data != null) {
-      final Map<String, dynamic> data = response.data; // 直接使用 data，而不是解码 JSON
+      final Map<String, dynamic> data = response.data;
 
       setState(() {
         userName = data['name'] ?? '未知姓名';
         userIdentifier = data['identifier'] ?? '未知编号';
+
+        // 获取并转换上班和下班时间
+        dutyTimeFrom = data['dutyTimeFrom'] ?? '加载中...';
+        dutyTimeTil = data['dutyTimeTil'] ?? '加载中...';
+
+        // 将时间转换为更易读的格式
+        clockInTime =
+            "上班時間 ${_convertTimeFormat(dutyTimeFrom)} - ${_convertTimeFormat(dutyTimeTil)}";
+
+        // 更新 clockList
+        clockList = [
+          ClockInItem(
+              label: "上班 ${_convertTimeFormat(dutyTimeFrom)}",
+              isComplete: true),
+          ClockInItem(label: "下班 ${_convertTimeFormat(dutyTimeTil)}"),
+        ];
       });
+      print('clockList:$clockInTime');
     } else {
       setState(() {
         userName = '获取失败';
@@ -143,12 +168,107 @@ class _ClockInViewState extends State<ClockInView> {
     }
   }
 
+  Future<void> fetchGetWorkTime() async {
+    final response2 = await BaseRequest().toGet('/staff/roster');
+
+    if (response2 != null &&
+        response2.statusCode == 200 &&
+        response2.data != null) {
+      final Map<String, dynamic> data2 = response2.data;
+
+      setState(() {
+        // 获取并转换上班和下班时间
+        dutyTimeFrom = data2['dutyTimeFrom'] ?? '加载中...';
+        dutyTimeTil = data2['dutyTimeTil'] ?? '加载中...';
+
+        // 将时间转换为更易读的格式
+        clockInTime =
+            "上班時間 ${_convertTimeFormat(dutyTimeFrom)} - ${_convertTimeFormat(dutyTimeTil)}";
+
+        // 更新 clockList
+        clockList = [
+          ClockInItem(label: "上班 ${_convertTimeFormat(dutyTimeFrom)}"),
+          ClockInItem(label: "下班 ${_convertTimeFormat(dutyTimeTil)}"),
+        ];
+      });
+      print('clockList:$clockInTime');
+    } else {
+      setState(() {
+        dutyTimeFrom = '获取失败';
+        dutyTimeTil = '获取失败';
+      });
+    }
+  }
+
+  Future<void> fetchGetClockRecord() async {
+    // 获取选中日期的00:00和24:00的时间戳
+    int from_timestamp =
+        DateTime(selectedDate.year, selectedDate.month, selectedDate.day)
+            .millisecondsSinceEpoch;
+    int to_timestamp = DateTime(
+            selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59)
+        .millisecondsSinceEpoch;
+
+    final response = await BaseRequest()
+        .toGet('/staff/attendance/from/$from_timestamp/to/$to_timestamp');
+
+    if (response != null &&
+        response.statusCode == 200 &&
+        response.data is List) {
+      final List<dynamic> data = response.data;
+
+      // 遍历数据并确定 clockIn 和 clockOut 的状态
+      for (var item in data) {
+        final clockType = item['clockType'];
+        final clockTime = DateFormat('hh:mm a')
+            .format(DateTime.fromMillisecondsSinceEpoch(item['clock']));
+
+        if (clockType == 'CLOCK_IN') {
+          clockTimeIN = clockTime; // 保存上班时间
+          clockList[0] = ClockInItem(isComplete: true);
+        } else if (clockType == 'CLOCK_OUT') {
+          clockTimeOut = clockTime; // 保存下班时间
+          clockList[1] = ClockInItem(isComplete: true);
+        }
+      }
+
+      setState(() {
+        // 更新 clockList 的打卡状态
+        clockList = [
+          ClockInItem(isComplete: clockTimeIN != null),
+          ClockInItem(isComplete: clockTimeOut != null),
+        ];
+      });
+    } else {
+      setState(() {
+        clockList = [];
+      });
+    }
+  }
+
+// 时间转换函数
+  String _convertTimeFormat(String time) {
+    // 这里假设 time 的格式为 "HH:mm:ss"，你可以根据实际情况调整解析和格式化
+    final timeParts = time.split(':');
+    int hour = int.parse(timeParts[0]);
+    String minute = timeParts[1];
+    String period = hour >= 12 ? "PM" : "AM";
+
+    // 转换为12小时制
+    if (hour > 12) {
+      hour = hour - 12;
+    }
+
+    return "$hour:$minute $period";
+  }
+
   Future<void> _initializeLocation() async {
-    await _getCurrentLocation();  // 获取当前位置
+    await _getCurrentLocation(); // 获取当前位置
     if (_currentPosition != null) {
       setState(() {
-        _mapCenter = LatLng(_currentPosition!.latitude, _currentPosition!.longitude);
-        _mapController.move(_mapCenter!, _zoomLevel);  // 设置地图中心为当前位置
+        _mapCenter =
+            LatLng(_currentPosition!.latitude, _currentPosition!.longitude);
+        _mapController.move(_mapCenter!, _zoomLevel); // 设置地图中心为当前位置
       });
     }
   }
@@ -351,7 +471,8 @@ class _ClockInViewState extends State<ClockInView> {
                 mapController: _mapController,
                 children: [
                   TileLayer(
-                    urlTemplate: "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
+                    urlTemplate:
+                        "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
                     subdomains: ['a', 'b', 'c'],
                   ),
                   if (_mapCenter != null)

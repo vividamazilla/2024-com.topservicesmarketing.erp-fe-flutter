@@ -2,8 +2,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tsm/tools.dart';
+import '../../common/public_keys.dart';
 import '../../model/product.dart';
 import '../../utils/http/base_request.dart';
+import 'package:http/http.dart' as http;
 
 class ProductTakeStockView extends StatefulWidget {
   static const String routeName = "ProductTakeStockView";
@@ -31,20 +33,21 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
   Future<void> fetchProducts() async {
     final prefs = await SharedPreferences.getInstance();
 
-    String? campaignZoneJson = prefs.getString('campaignZone_data');
-    Map<String, dynamic>? campaignZone;
+    // 获取存储的 JSON 字符串
+    String? campaignJson = prefs.getString('campaign_data');
+    Map<String, dynamic>? campaign;
 
     try {
-      if (campaignZoneJson != null) {
-        campaignZone = jsonDecode(campaignZoneJson) as Map<String, dynamic>;
-        reference = campaignZone['reference'] ?? '';
+      if (campaignJson != null) {
+        campaign = jsonDecode(campaignJson) as Map<String, dynamic>;
+        reference = campaign['reference']; // 这里是硬编码的参考，按需修改
       } else {
         debugPrint('No campaignZone_data found in SharedPreferences.');
-        return;
+        return; // 如果没有找到数据，直接返回
       }
     } catch (e) {
       debugPrint('Failed to parse campaignZone_data: $e');
-      return;
+      return; // 如果解析失败，直接返回
     }
 
     try {
@@ -56,7 +59,31 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
         productList = (response.data as List)
             .map((item) => Product.fromJson(item))
             .toList();
+      // 对每个产品的 photo 字段重新请求图片的数据流
+        for (var product in productList) {
+          if (product.photo != null && product.photo!.isNotEmpty) {
+            try {
+              // 使用 http 包直接发送请求
+              var baseUrl= PublicKeys.baseUrl;
+              final response = await http.get(
+                Uri.parse('$baseUrl/misc/extern/asset/${product.photo}'),
+                headers: {
+                  'Accept': 'application/octet-stream',
+                },
+              );
 
+              if (response.statusCode == 200) {
+                // 直接使用二进制数据
+                product.photoData = response.bodyBytes;
+                debugPrint('Successfully retrieved photo data with length: ${product.photoData!.length}');
+              } else {
+                debugPrint('Failed to fetch photo with status: ${response.statusCode}');
+              }
+            } catch (e) {
+              debugPrint('Failed to fetch product photo: $e');
+            }
+          }
+        }
         // 初始化每个商品的 TextEditingController
         countControllers = List.generate(
             productList.length, (_) => TextEditingController(text: '0'));
@@ -251,14 +278,31 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
                     children: [
                       Row(
                         children: [
-                          Expanded(
-                            child: Image.asset(
-                              productList[index].photo,
-                              width: 50,
-                              height: 50,
+                          Container(
+                            margin: EdgeInsets.only(right: 12.w),
+                            child: productList[index].photoData != null
+                                ? Image.memory(
+                              productList[index].photoData!,
+                              width: 88.w,
+                              height: 94.w,
                               errorBuilder: (context, error, stackTrace) {
-                                return Image.asset(Assets.images404,
-                                    width: 88.w, height: 94.w);
+                                return Image.asset(
+                                  Assets.images404,
+                                  width: 88.w,
+                                  height: 94.w,
+                                ); // 如果加载失败，显示默认图片
+                              },
+                            )
+                                : Image.network(
+                              '/misc/extern/asset/${productList[index].photo}', // 使用网络图片
+                              width: 88.w,
+                              height: 94.w,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Image.asset(
+                                  Assets.images404,
+                                  width: 88.w,
+                                  height: 94.w,
+                                ); // 如果加载失败，显示默认图片
                               },
                             ),
                           ),

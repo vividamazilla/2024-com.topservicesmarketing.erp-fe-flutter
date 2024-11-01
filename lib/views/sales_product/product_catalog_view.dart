@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../common/public_keys.dart';
 import '../../model/product.dart';
 import '../../tools.dart';
 import '../../utils/http/base_request.dart';
+import 'package:http/http.dart' as http;
 
 class Cart {
   Map<String, int> _itemQuantities = {}; // 存储每个产品的数量
@@ -66,7 +68,14 @@ class Cart {
         .toList();
   }
 
-  // 打印购物车内容（可选）
+  //清空购物车
+  void clearCart() {
+    _itemQuantities.clear();
+    products.clear();
+  }
+
+
+  // 打印购物车内容
   void printCartItems() {
     _itemQuantities.forEach((reference, quantity) {
       final product = products[reference];
@@ -103,12 +112,21 @@ class CustomDrawer extends StatelessWidget {
 }
 
 class _ProductCatalogViewState extends State<ProductCatalogView> {
-  List<String> categories1 = ['综合推荐', '全部库存', '供应商', '上新'];
-  List<String> categories2 = ['全部商品', '瑞士卷', '丹麦曲奇'];
+  List<String> categories2 = ['综合推荐', '全部库存', '供应商', '上新'];
+  List<String> categories1 = [
+    '全部商品',
+    '瑞士蓮',
+    '丹麥曲奇',
+    '美心',
+    '嘉顿麦',
+    'Calbee',
+    '麵食類'
+  ];
   List<Product> productList = []; // 商品列表
   Cart cart = Cart(); // 创建购物车实例
   Map<String, TextEditingController> controllers = {}; // 输入框控制器
-
+  int selectedIndex = 0;
+  int selectedIndex2 = 0;
   @override
   void initState() {
     super.initState();
@@ -120,43 +138,67 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
     String reference = '';
 
     // 获取存储的 JSON 字符串
-    String? campaignZoneJson = prefs.getString('campaignZone_data');
-    Map<String, dynamic>? campaignZone;
+    String? campaignJson = prefs.getString('campaign_data');
+    Map<String, dynamic>? campaign;
 
     try {
-      if (campaignZoneJson != null) {
-        campaignZone = jsonDecode(campaignZoneJson) as Map<String, dynamic>;
-        reference = '9d0a9c70-ffce-11ee-8873-acde48001122'; // 这里是硬编码的参考，按需修改
+      if (campaignJson != null) {
+        campaign = jsonDecode(campaignJson) as Map<String, dynamic>;
+        reference = campaign['reference']; // 这里是硬编码的参考，按需修改
       } else {
-        debugPrint('No campaignZone_data found in SharedPreferences.');
+        debugPrint('No campaign_data found in SharedPreferences.');
         return; // 如果没有找到数据，直接返回
       }
     } catch (e) {
-      debugPrint('Failed to parse campaignZone_data: $e');
+      debugPrint('Failed to parse campaign_data: $e');
       return; // 如果解析失败，直接返回
     }
 
     try {
       // 第一次请求获取商品列表
-      final response =
-          await BaseRequest().toGet('/campaign/$reference/products');
+      final response = await BaseRequest().toGet('/campaign/$reference/products');
 
       if (response != null && response.data is List) {
         // 清空之前的产品列表以避免重复数据
-        productList.clear(); // 确保你已经在类中定义了 productList
+        productList.clear();
 
         // 从 API 响应中解析产品列表
         productList = (response.data as List)
-            .map((item) => Product.fromJson(item)) // 确保你实现了 fromJson 方法
+            .map((item) => Product.fromJson(item))
             .toList();
 
-        // 为每个产品创建一个对应的 TextEditingController
         for (var product in productList) {
           controllers[product.reference] = TextEditingController();
         }
 
+        // 对每个产品的 photo 字段重新请求图片的数据流
+        for (var product in productList) {
+          if (product.photo != null && product.photo!.isNotEmpty) {
+            try {
+              // 使用 http 包直接发送请求
+              var baseUrl= PublicKeys.baseUrl;
+              final response = await http.get(
+                Uri.parse('$baseUrl/misc/extern/asset/${product.photo}'),
+                headers: {
+                  'Accept': 'application/octet-stream',
+                },
+              );
+
+              if (response.statusCode == 200) {
+                // 直接使用二进制数据
+                product.photoData = response.bodyBytes;
+                debugPrint('Successfully retrieved photo data with length: ${product.photoData!.length}');
+              } else {
+                debugPrint('Failed to fetch photo with status: ${response.statusCode}');
+              }
+            } catch (e) {
+              debugPrint('Failed to fetch product photo: $e');
+            }
+          }
+        }
+
         // 更新 UI 状态
-        setState(() {}); // 更新 UI 以反映新的产品列表
+        setState(() {}); // 更新 UI 以反映新的产品列表和图片
       } else {
         debugPrint('Unexpected response structure: ${response?.data}');
       }
@@ -189,9 +231,8 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
   }
 
   Future<void> _handleCheckout() async {
-    // 检查购物车是否为空
     if (cart.itemCount == 0) {
-      // 如果购物车为空，显示一个警告对话框
+      // 显示购物车为空的警告
       showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -202,7 +243,7 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
               TextButton(
                 child: Text('确定'),
                 onPressed: () {
-                  Navigator.of(context).pop(); // 关闭对话框
+                  Navigator.of(context).pop();
                 },
               ),
             ],
@@ -213,10 +254,10 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
       // 显示加载指示器
       showDialog(
         context: context,
-        barrierDismissible: false, // 防止用户点击背景关闭对话框
+        barrierDismissible: false,
         builder: (BuildContext context) {
           return WillPopScope(
-            onWillPop: () async => false, // 防止用户通过返回键关闭对话框
+            onWillPop: () async => false,
             child: AlertDialog(
               content: Row(
                 children: [
@@ -230,26 +271,24 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
         },
       );
 
+      // 获取缓存的 campaignZone 数据
       final prefs = await SharedPreferences.getInstance();
       String reference = '';
 
-      // 获取存储的 JSON 字符串
-      String? campaignZoneJson = prefs.getString('campaignZone_data');
-      Map<String, dynamic>? campaignZone;
-
       try {
+        String? campaignZoneJson = prefs.getString('campaignZone_data');
         if (campaignZoneJson != null) {
-          campaignZone = jsonDecode(campaignZoneJson) as Map<String, dynamic>;
-          reference = '9d0a9c70-ffce-11ee-8873-acde48001122'; // 这里是硬编码的参考，按需修改
+          var campaignZone = jsonDecode(campaignZoneJson) as Map<String, dynamic>;
+          reference = campaignZone['reference'];
         } else {
           debugPrint('No campaignZone_data found in SharedPreferences.');
-          Navigator.of(context).pop(); // 关闭加载指示器
-          return; // 如果没有找到数据，直接返回
+          Navigator.of(context).pop();
+          return;
         }
       } catch (e) {
         debugPrint('Failed to parse campaignZone_data: $e');
-        Navigator.of(context).pop(); // 关闭加载指示器
-        return; // 如果解析失败，直接返回
+        Navigator.of(context).pop();
+        return;
       }
 
       // 构建请求体
@@ -261,66 +300,68 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
         };
       }).toList();
 
-      final requestBody = items;
-
       try {
         // 发起 PUT 请求
         final response = await BaseRequest().toPut(
           '/campaign/zone/$reference/shipment/plan',
-          data: jsonEncode(requestBody), // 将请求体转换为 JSON 字符串
-          isShowLoading: true, // 可选：如果需要在请求期间显示加载指示器
+          data: jsonEncode(items),
+          isShowLoading: false, // 禁用内部加载指示器
         );
 
-        // 处理响应
+        Navigator.of(context).pop(); // 关闭加载指示器
         if (response != null && response.statusCode == 200) {
-          // 成功处理后的逻辑
-          // 例如，跳转到结算页面
-          Navigator.of(context).pop(); // 关闭加载指示器
-        } else {
-          // 处理错误情况
-          debugPrint(
-              'Failed to submit order: ${response?.statusCode} - ${response?.data}');
-          Navigator.of(context).pop(); // 关闭加载指示器
+          // 显示提交成功对话框
           showDialog(
             context: context,
             builder: (BuildContext context) {
               return AlertDialog(
-                title: Text('提交失败'),
-                content: Text('无法提交订单，请稍后再试。'),
+                title: Text('提交成功'),
+                content: Text('您的订单已成功提交！'),
                 actions: <Widget>[
                   TextButton(
                     child: Text('确定'),
                     onPressed: () {
-                      Navigator.of(context).pop(); // 关闭对话框
+                      Navigator.of(context).pop();
                     },
                   ),
                 ],
               );
             },
           );
+          setState(() {
+            cart.clearCart();
+          });
+        } else {
+          debugPrint('Failed to submit order: ${response?.statusCode} - ${response?.data}');
+          _showErrorDialog('提交失败', '无法提交订单，请稍后再试。');
         }
       } catch (e) {
-        debugPrint('Failed to fetch products: $e');
-        Navigator.of(context).pop(); // 关闭加载指示器
-        showDialog(
-          context: context,
-          builder: (BuildContext context) {
-            return AlertDialog(
-              title: Text('网络错误'),
-              content: Text('提交订单时发生网络错误，请检查您的连接并重试。'),
-              actions: <Widget>[
-                TextButton(
-                  child: Text('确定'),
-                  onPressed: () {
-                    Navigator.of(context).pop(); // 关闭对话框
-                  },
-                ),
-              ],
-            );
-          },
-        );
+        debugPrint('Network error: $e');
+        Navigator.of(context).pop();
+        _showErrorDialog('网络错误', '提交订单时发生网络错误，请检查您的连接并重试。');
       }
     }
+  }
+
+// 显示错误对话框
+  void _showErrorDialog(String title, String content) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(title),
+          content: Text(content),
+          actions: <Widget>[
+            TextButton(
+              child: Text('确定'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
   }
 
   Future<void> searchProduct(String query) async {
@@ -401,18 +442,33 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                                       padding: const EdgeInsets.all(8.0),
                                       child: Row(
                                         children: [
-                                          Image.network(
-                                            product.photo,
-                                            width: 50,
-                                            height: 50,
-                                            errorBuilder:
-                                                (context, error, stackTrace) {
-                                              return Image.asset(
-                                                'assets/images/404.jpg',
-                                                width: 50,
-                                                height: 50,
-                                              );
-                                            },
+                                          Container(
+                                            margin: EdgeInsets.only(right: 12.w),
+                                            child: product.photoData != null
+                                                ? Image.memory(
+                                              product.photoData!,
+                                              width: 50.w,
+                                              height: 50.w,
+                                              errorBuilder: (context, error, stackTrace) {
+                                                return Image.asset(
+                                                  Assets.images404,
+                                                  width: 50.w,
+                                                  height: 50.w,
+                                                ); // 如果加载失败，显示默认图片
+                                              },
+                                            )
+                                                : Image.network(
+                                              '/misc/extern/asset/${product.photo}', // 使用网络图片
+                                              width: 50.w,
+                                              height: 50.w,
+                                              errorBuilder: (context, error, stackTrace) {
+                                                return Image.asset(
+                                                  Assets.images404,
+                                                  width: 50.w,
+                                                  height: 50.w,
+                                                ); // 如果加载失败，显示默认图片
+                                              },
+                                            ),
                                           ),
                                           const SizedBox(width: 8.0),
                                           Expanded(
@@ -595,27 +651,54 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                   searchProduct(value); // 当文本改变时调用searchProduct方法
                 },
               )),
-
           // 横向分类列表
           Container(
-            height: 50,
+            height: 40, // 调整高度
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
               itemCount: categories2.length,
               itemBuilder: (context, index) {
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 5), // 缩小边距
                   child: ElevatedButton(
                     onPressed: () {
-                      // 点击分类时的操作
+                      setState(() {
+                        selectedIndex = index; // 更新选中的按钮索引
+                      });
                     },
-                    child: Text(categories2[index]),
+                    style: ElevatedButton.styleFrom(
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 0), // 控制按钮内部边距
+                      backgroundColor: Colors.transparent, // 去掉背景色
+                      shadowColor: Colors.transparent, // 去掉阴影
+                      elevation: 0, // 去掉按钮的浮动效果
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min, // 调整行大小以适应内容
+                      children: [
+                        Text(
+                          categories2[index],
+                          style: TextStyle(
+                            color: selectedIndex == index
+                                ? Colors.black
+                                : Colors.grey, // 选中的文字变黑色，未选中的为灰色
+                          ),
+                        ),
+                        const SizedBox(width: 5), // 添加间距
+                        Icon(
+                          Icons.arrow_drop_down, // 向下箭头图标
+                          color: selectedIndex == index
+                              ? Colors.black
+                              : Colors.grey, // 选中的箭头变黑色，未选中的为灰色
+                          size: 16, // 图标大小
+                        ),
+                      ],
+                    ),
                   ),
                 );
               },
             ),
-          ),
-          // 分类和商品列表的布局
+          ), // 分类和商品列表的布局
           Expanded(
             child: Row(
               children: [
@@ -626,9 +709,18 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                     itemCount: categories1.length,
                     itemBuilder: (context, index) {
                       return ListTile(
-                        title: Text(categories1[index]),
+                        title: Text(
+                          categories1[index],
+                          style: TextStyle(
+                            color: selectedIndex2 == index
+                                ? Colors.black
+                                : Colors.grey, // 选中的文字变黑色，未选中的为灰色
+                          ),
+                        ),
                         onTap: () {
-                          // 点击分类时的操作
+                          setState(() {
+                            selectedIndex2 = index; // 更新选中的列表项索引
+                          });
                         },
                       );
                     },
@@ -649,14 +741,33 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                           child: Row(
                             children: [
                               // 商品图片
-                              Image.network(
-                                product.photo,
-                                width: 50,
-                                height: 50,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return Image.asset(Assets.images404,
-                                      width: 50, height: 50); // 确保图片大小一致
-                                },
+                              Container(
+                                margin: EdgeInsets.only(right: 12.w),
+                                child: product.photoData != null
+                                    ? Image.memory(
+                                  product.photoData!,
+                                  width: 50.w,
+                                  height: 50.w,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Image.asset(
+                                      Assets.images404,
+                                      width: 50.w,
+                                      height: 50.w,
+                                    ); // 如果加载失败，显示默认图片
+                                  },
+                                )
+                                    : Image.network(
+                                  '/misc/extern/asset/${product.photo}', // 使用网络图片
+                                  width: 50.w,
+                                  height: 50.w,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Image.asset(
+                                      Assets.images404,
+                                      width: 50.w,
+                                      height: 50.w,
+                                    ); // 如果加载失败，显示默认图片
+                                  },
+                                ),
                               ),
                               const SizedBox(width: 8.0), // 间隔
                               // 文本部分

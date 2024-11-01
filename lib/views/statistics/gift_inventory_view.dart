@@ -1,9 +1,9 @@
 import 'dart:convert';
-
 import 'package:tsm/tools.dart';
-
+import '../../common/public_keys.dart';
 import '../../model/product.dart';
 import '../../utils/http/base_request.dart';
+import 'package:http/http.dart' as http;
 
 class GiftInventoryView extends StatefulWidget {
   static const String routeName = "GiftInventoryView";
@@ -19,7 +19,6 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
   List<TextEditingController> countControllers = [];
   List<TextEditingController> totalControllers = [];
   List<TextEditingController> priceControllers = [];
-  String saleTotal = '\$0.00';
   String reference = ''; // 参考商品唯一标识
 
   @override
@@ -31,20 +30,21 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
   Future<void> fetchProducts() async {
     final prefs = await SharedPreferences.getInstance();
 
-    String? campaignZoneJson = prefs.getString('campaignZone_data');
-    Map<String, dynamic>? campaignZone;
+    // 获取存储的 JSON 字符串
+    String? campaignJson = prefs.getString('campaign_data');
+    Map<String, dynamic>? campaign;
 
     try {
-      if (campaignZoneJson != null) {
-        campaignZone = jsonDecode(campaignZoneJson) as Map<String, dynamic>;
-        reference = campaignZone['reference'] ?? '';
+      if (campaignJson != null) {
+        campaign = jsonDecode(campaignJson) as Map<String, dynamic>;
+        reference = campaign['reference']; // 这里是硬编码的参考，按需修改
       } else {
         debugPrint('No campaignZone_data found in SharedPreferences.');
-        return;
+        return; // 如果没有找到数据，直接返回
       }
     } catch (e) {
       debugPrint('Failed to parse campaignZone_data: $e');
-      return;
+      return; // 如果解析失败，直接返回
     }
 
     try {
@@ -56,12 +56,38 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
         productList = (response.data as List)
             .map((item) => Product.fromJson(item))
             .toList();
+      // 对每个产品的 photo 字段重新请求图片的数据流
+        for (var product in productList) {
+          if (product.photo != null && product.photo!.isNotEmpty) {
+            try {
+              // 使用 http 包直接发送请求
+              var baseUrl= PublicKeys.baseUrl;
+              print('1111'+baseUrl);
 
+              final response = await http.get(
+                Uri.parse('$baseUrl/misc/extern/asset/${product.photo}'),
+                headers: {
+                  'Accept': 'application/octet-stream',
+                },
+              );
+
+              if (response.statusCode == 200) {
+                // 直接使用二进制数据
+                product.photoData = response.bodyBytes;
+                debugPrint('Successfully retrieved photo data with length: ${product.photoData!.length}');
+              } else {
+                debugPrint('Failed to fetch photo with status: ${response.statusCode}');
+              }
+            } catch (e) {
+              debugPrint('Failed to fetch product photo: $e');
+            }
+          }
+        }
         // 初始化每个商品的 TextEditingController
         countControllers = List.generate(
             productList.length, (_) => TextEditingController(text: '0'));
         totalControllers = List.generate(
-            productList.length, (_) => TextEditingController(text: '0.00'));
+            productList.length, (_) => TextEditingController(text: '0'));
         priceControllers = List.generate(
           productList.length,
           (index) => TextEditingController(
@@ -93,15 +119,6 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
     super.dispose();
   }
 
-  void _updateSaleTotal() {
-    double total = 0.0;
-    for (var totalController in totalControllers) {
-      total += double.tryParse(totalController.text) ?? 0.0;
-    }
-    setState(() {
-      saleTotal = '\$${total.toStringAsFixed(2)}';
-    });
-  }
 
   Future<void> submit() async {
     List<Map<String, dynamic>> productData = [];
@@ -156,7 +173,7 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
       appBar: AppBar(
         centerTitle: true,
         title: Text(
-          S.current.Product_Take_stock,
+          S.current.Gift_inventory,
           style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w600),
         ),
       ),
@@ -178,14 +195,31 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
                     children: [
                       Row(
                         children: [
-                          Expanded(
-                            child: Image.asset(
-                              productList[index].photo,
-                              width: 50,
-                              height: 50,
+                          Container(
+                            margin: EdgeInsets.only(right: 12.w),
+                            child: productList[index].photoData != null
+                                ? Image.memory(
+                              productList[index].photoData!,
+                              width: 88.w,
+                              height: 94.w,
                               errorBuilder: (context, error, stackTrace) {
-                                return Image.asset(Assets.images404,
-                                    width: 88.w, height: 94.w);
+                                return Image.asset(
+                                  Assets.images404,
+                                  width: 88.w,
+                                  height: 94.w,
+                                ); // 如果加载失败，显示默认图片
+                              },
+                            )
+                                : Image.network(
+                              '/misc/extern/asset/${productList[index].photo}', // 使用网络图片
+                              width: 88.w,
+                              height: 94.w,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Image.asset(
+                                  Assets.images404,
+                                  width: 88.w,
+                                  height: 94.w,
+                                ); // 如果加载失败，显示默认图片
                               },
                             ),
                           ),
@@ -235,9 +269,6 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
                                         mainAxisAlignment:
                                             MainAxisAlignment.center,
                                         children: [
-                                          Text('\$',
-                                              style: TextStyle(fontSize: 16)),
-                                          SizedBox(width: 4),
                                           Expanded(
                                             child: TextField(
                                               controller:
@@ -285,12 +316,6 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
                                         int quantity = int.tryParse(value) ?? 0;
                                         double price =
                                             productList[index].price; // 使用商品的价格
-                                        double totalPrice = quantity * price;
-                                        setState(() {
-                                          totalControllers[index].text =
-                                              totalPrice.toStringAsFixed(2);
-                                        });
-                                        _updateSaleTotal(); // 更新总价
                                       },
                                     ),
                                   ),
@@ -318,9 +343,6 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
                                         mainAxisAlignment:
                                             MainAxisAlignment.center,
                                         children: [
-                                          Text('\$',
-                                              style: TextStyle(fontSize: 16)),
-                                          SizedBox(width: 4),
                                           Expanded(
                                             child: TextField(
                                               controller:
@@ -351,24 +373,7 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
               },
             ),
           ),
-          Container(
-            padding: EdgeInsets.only(left: 36.w, right: 29.w, top: 10.w),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  S.current.SaleTotal,
-                  style: TextStyle(
-                      fontSize: 18.sp, color: const Color(0xff5E5E5E)),
-                ),
-                Text(
-                  saleTotal,
-                  style:
-                      TextStyle(fontSize: 24.sp, fontWeight: FontWeight.w500),
-                ),
-              ],
-            ),
-          ),
+
           Padding(
             padding: const EdgeInsets.symmetric(
                 vertical: 16, horizontal: 10), // 垂直方向16px，水平方向10px
