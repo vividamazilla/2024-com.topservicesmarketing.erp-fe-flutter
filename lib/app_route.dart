@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:tsm/views/clock_in/clock_in_view.dart';
 import 'package:tsm/views/clock_in/clock_record_view.dart';
 import 'package:tsm/views/clock_in/photos_clock_in_view.dart';
+import 'package:tsm/views/clock_in/upload_photos_record_view.dart';
 import 'package:tsm/views/home_view.dart';
 import 'package:tsm/views/sales_product/product_catalog_view.dart';
 import 'package:tsm/views/sales_product/sales_product_list_view.dart';
 import 'package:tsm/views/sales_product/upload_goods_view.dart';
+import 'package:tsm/views/sign_login/change_password_view.dart';
 import 'package:tsm/views/sign_login/my_page_view.dart';
 import 'package:tsm/views/sign_login/profile_view.dart';
 import 'package:tsm/views/sign_login/sign_login_view.dart';
@@ -34,6 +36,9 @@ class AppRoute extends NavigatorObserver {
     ProductCatalogView.routeName: (ctx) => const ProductCatalogView(),
     MyPageView.routeName: (ctx) => const MyPageView(),
     ProfileView.routeName: (ctx) => const ProfileView(),
+    UploadPhotosRecordView.routeName: (ctx) => const UploadPhotosRecordView(),
+    ChangePasswordView.routeName: (ctx) => const ChangePasswordView(),
+
 // LoginView.routeName: (ctx) => LoginView(email: routerArguments(ctx, "email")),
   };
 

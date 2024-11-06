@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:tsm/model/typeCategories.dart';
+
 class Product {
   final String reference;
   final String name;
@@ -7,6 +9,7 @@ class Product {
   final double price;
   final String stockStatus;
   final int stockQuantity;
+  final TypeCategories productType;
   Uint8List? photoData;
 
   Product({
@@ -16,6 +19,7 @@ class Product {
     required this.price,
     required this.stockStatus,
     required this.stockQuantity,
+    required this.productType,
     this.photoData,
   });
 
@@ -27,6 +31,7 @@ class Product {
       price: (json['price'] as num).toDouble(), // 确保 price 为 double
       stockStatus: json['stockStatus'] as String,
       stockQuantity: (json['stockQuantity'] as int?) ?? 0,
+      productType: TypeCategories.fromJson(json['productType']),
     );
   }
 }

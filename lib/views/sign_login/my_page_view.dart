@@ -4,6 +4,7 @@ import 'package:tsm/views/sign_login/profile_view.dart';
 import '../../tools.dart';
 import '../../utils/http/base_request.dart';
 import '../clock_in/clock_record_view.dart';
+import 'change_password_view.dart';
 
 class MyPageView extends StatefulWidget {
   static const String routeName = "MyPageView";
@@ -19,13 +20,9 @@ class _MyPageViewState extends State<MyPageView> {
   String userIdentifier = '加载中...';
 
   List<FunctionalItem> functionalAreaList = [
-    FunctionalItem(
-        image: Assets.iconsArrowBigUpLinesFilled,
-        label: S.current.Clock_in_apply),
-    FunctionalItem(
-        image: Assets.iconsLocationFilled, label: S.current.Clock_record),
-    FunctionalItem(
-        image: Assets.iconsCalculatorFilled, label: S.current.Sales_campaign),
+    //FunctionalItem(image: Assets.iconsArrowBigUpLinesFilled, label: S.current.Clock_in_apply),
+    FunctionalItem(image: Assets.iconsLocationFilled, label: S.current.Clock_record),
+    //FunctionalItem(image: Assets.iconsCalculatorFilled, label: S.current.Sales_campaign),
   ];
 
   @override
@@ -33,6 +30,7 @@ class _MyPageViewState extends State<MyPageView> {
     super.initState();
     fetchGetUser(); // 初始化时获取数据
   }
+
 
   Future<void> fetchGetUser() async {
     final response = await BaseRequest().toGet('/staff');
@@ -68,6 +66,7 @@ class _MyPageViewState extends State<MyPageView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        centerTitle: true,
         title: Text(
           S.current.My_page,
           style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w600),
@@ -111,19 +110,27 @@ class _MyPageViewState extends State<MyPageView> {
               ),
               padding: const EdgeInsets.symmetric(vertical: 16.0),
               child: Row(
-                children: functionalAreaList.asMap().entries.map((i) {
+                children: functionalAreaList.asMap().entries.map((entry) {
                   return Expanded(
                     child: GestureDetector(
-                      onTap: () => functionalAreaOnTap(i),
+                      onTap: () => functionalAreaOnTap(entry),
                       child: Column(
                         children: [
                           Container(
-                            padding: EdgeInsets.all(10.w),
-                            color: const Color(0xffFFFCEC),
-                            child: Image.asset(i.value.image,
-                                width: 55.w, height: 55.w),
+                            padding: EdgeInsets.all(10.0),
+                            decoration: BoxDecoration(
+                              color: const Color(0xffFFFCEC),
+                              borderRadius: BorderRadius.circular(80), // 设置圆角
+                            ),
+
+                            child: Image.asset(
+                              entry.value.image,
+                              width: 55.0,
+                              height: 55.0,
+                            ),
                           ),
-                          Text(i.value.label),
+                          SizedBox(height: 8.0),
+                          Text(entry.value.label),
                         ],
                       ),
                     ),
@@ -140,9 +147,9 @@ class _MyPageViewState extends State<MyPageView> {
                 borderRadius: BorderRadius.circular(12), // 设置圆角
               ),
               child: ListTile(
-                title: Row(
+                title: const Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: const [
+                  children: [
                     Text('个人资料'),
                     Icon(Icons.arrow_forward_ios, size: 16), // 右箭头图标
                   ],
@@ -160,14 +167,16 @@ class _MyPageViewState extends State<MyPageView> {
                 borderRadius: BorderRadius.circular(12), // 设置圆角
               ),
               child: ListTile(
-                title: Row(
+                title: const Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: const [
+                  children: [
                     Text('修改密码'),
                     Icon(Icons.arrow_forward_ios, size: 16), // 右箭头图标
                   ],
                 ),
                 onTap: () {
+                  Navigator.pushNamed(context, ChangePasswordView.routeName);
+
                   // 处理修改密码点击事件
                 },
               ),
@@ -180,9 +189,9 @@ class _MyPageViewState extends State<MyPageView> {
                 borderRadius: BorderRadius.circular(12), // 设置圆角
               ),
               child: ListTile(
-                title: Row(
+                title: const Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: const [
+                  children: [
                     Text('退出登录'),
                     Icon(Icons.arrow_forward_ios, size: 16), // 右箭头图标
                   ],
@@ -200,13 +209,17 @@ class _MyPageViewState extends State<MyPageView> {
     if (i.key == 0) {
       // 跳转到打卡记录页面
       Navigator.pushNamed(context, ClockRecordView.routeName);
+    }
+    /*if (i.key == 0) {
+      // 跳转到打卡记录页面
+      Navigator.pushNamed(context, ClockRecordView.routeName);
     } else if (i.key == 1) {
       // 跳转到补卡申请页面
       Navigator.pushNamed(context, ClockRecordView.routeName);
     } else if (i.key == 2) {
       // 跳转到参与行销页面
       Navigator.pushNamed(context, ClockRecordView.routeName);
-    }
+    }*/
   }
 }
 

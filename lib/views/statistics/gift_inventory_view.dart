@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:tsm/tools.dart';
 import '../../common/public_keys.dart';
-import '../../model/product.dart';
+import '../../model/gift.dart';
 import '../../utils/http/base_request.dart';
 import 'package:http/http.dart' as http;
 
@@ -15,7 +15,7 @@ class GiftInventoryView extends StatefulWidget {
 }
 
 class _GiftInventoryViewState extends State<GiftInventoryView> {
-  List<Product> productList = [];
+  List<Gift> productList = [];
   List<TextEditingController> countControllers = [];
   List<TextEditingController> totalControllers = [];
   List<TextEditingController> priceControllers = [];
@@ -38,6 +38,7 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
       if (campaignJson != null) {
         campaign = jsonDecode(campaignJson) as Map<String, dynamic>;
         reference = campaign['reference']; // 这里是硬编码的参考，按需修改
+        //reference ="9d0a9c70-ffce-11ee-8873-acde48001122";
       } else {
         debugPrint('No campaignZone_data found in SharedPreferences.');
         return; // 如果没有找到数据，直接返回
@@ -49,23 +50,25 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
 
     try {
       final response =
-          await BaseRequest().toGet('/campaign/$reference/products');
+          await BaseRequest().toGet('/campaign/$reference/gifts');
 
       if (response != null && response.data is List) {
-        productList.clear();
-        productList = (response.data as List)
-            .map((item) => Product.fromJson(item))
-            .toList();
+        var dataList = response.data as List;
+        productList.clear(); // 清空之前的产品列表以避免重复数据
+
+        // 将每个 item 转换为 CampaignProduct 实例并保存
+        productList = dataList.map((item) {
+          return Gift.fromJson(item);
+        }).toList();
       // 对每个产品的 photo 字段重新请求图片的数据流
-        for (var product in productList) {
-          if (product.photo != null && product.photo!.isNotEmpty) {
+        for (var Gift in productList) {
+          if (Gift.photo != null && Gift.photo!.isNotEmpty) {
             try {
               // 使用 http 包直接发送请求
               var baseUrl= PublicKeys.baseUrl;
-              print('1111'+baseUrl);
 
               final response = await http.get(
-                Uri.parse('$baseUrl/misc/extern/asset/${product.photo}'),
+                Uri.parse('$baseUrl/misc/extern/asset/${Gift.photo}'),
                 headers: {
                   'Accept': 'application/octet-stream',
                 },
@@ -73,8 +76,8 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
 
               if (response.statusCode == 200) {
                 // 直接使用二进制数据
-                product.photoData = response.bodyBytes;
-                debugPrint('Successfully retrieved photo data with length: ${product.photoData!.length}');
+                Gift.photoData = response.bodyBytes;
+                debugPrint('Successfully retrieved photo data with length: ${Gift.photoData!.length}');
               } else {
                 debugPrint('Failed to fetch photo with status: ${response.statusCode}');
               }
@@ -91,7 +94,7 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
         priceControllers = List.generate(
           productList.length,
           (index) => TextEditingController(
-            text: productList[index].price.toStringAsFixed(2), // 初始化价格
+            text: productList[index].stockQuantity.toStringAsFixed(0), // 初始化价格
           ),
         );
 
@@ -141,8 +144,7 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
     try {
       if (campaignZoneJson != null) {
         campaignZone = jsonDecode(campaignZoneJson) as Map<String, dynamic>;
-        reference =
-            '9d0a9c70-ffce-11ee-8873-acde48001122'; // 这里应该是你从 campaignZone 中获取的唯一标识
+        reference = campaignZone['reference']??''; // 这里应该是你从 campaignZone 中获取的唯一标识
       } else {
         debugPrint('No campaignZone_data found in SharedPreferences.');
         return;
@@ -154,7 +156,7 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
 
     try {
       final response = await BaseRequest()
-          .toPost('/campaign/zone/$reference/products', data: productData);
+          .toPost('/campaign/zone/$reference/gifts', data: productData);
 
       if (response != null && response.statusCode == 200) {
         // 提交成功后可以显示提示或者处理逻辑
@@ -314,8 +316,23 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
                                       ],
                                       onChanged: (value) {
                                         int quantity = int.tryParse(value) ?? 0;
-                                        double price =
-                                            productList[index].price; // 使用商品的价格
+                                        int stockQuantity = productList[index].stockQuantity; // 使用商品的库存数量
+                                        double totalPrice = stockQuantity.toDouble() - quantity.toDouble(); // 将 int 转换为 double
+
+                                        if (totalPrice < 0) {
+                                          // 如果总价小于0，恢复之前的数量，并弹出提示框
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(content: Text('输入的数量超过库存数量')),
+                                          );
+                                          setState(() {
+                                            countControllers[index].text = (int.tryParse(countControllers[index].text) ?? 0).toString();
+                                          });
+                                        } else {
+                                          // 否则，更新总价
+                                          setState(() {
+                                            totalControllers[index].text = totalPrice.toStringAsFixed(0);
+                                          });
+                                        }
                                       },
                                     ),
                                   ),

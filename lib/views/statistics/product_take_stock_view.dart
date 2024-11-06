@@ -75,7 +75,6 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
               if (response.statusCode == 200) {
                 // 直接使用二进制数据
                 product.photoData = response.bodyBytes;
-                debugPrint('Successfully retrieved photo data with length: ${product.photoData!.length}');
               } else {
                 debugPrint('Failed to fetch photo with status: ${response.statusCode}');
               }
@@ -205,6 +204,24 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
   }
 
   Future<void> submit() async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return WillPopScope(
+          onWillPop: () async => false,
+          child: AlertDialog(
+            content: Row(
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(width: 16),
+                Text('正在提交订单...'),
+              ],
+            ),
+          ),
+        );
+      },
+    );
     List<Map<String, dynamic>> productData = [];
 
     for (int i = 0; i < productList.length; i++) {
@@ -238,15 +255,65 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
     try {
       final response = await BaseRequest()
           .toPost('/campaign/zone/$reference/products', data: productData);
-
+      Navigator.of(context).pop();
       if (response != null && response.statusCode == 200) {
-        // 提交成功后可以显示提示或者处理逻辑
-        debugPrint('提交成功: ${response.data}');
+        showDialog(
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              title: Text('成功'),
+              content: Text('商品盘点清单上传成功！'),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: Text('确定'),
+                ),
+              ],
+            );
+          },
+        );
+        return;
       } else {
-        debugPrint('提交失败: ${response?.data}');
+        showDialog(
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              title: Text('成功'),
+              content: Text('商品盘点清单上传失败！'),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: Text('确定'),
+                ),
+              ],
+            );
+          },
+        );
+        return;
       }
     } catch (e) {
-      debugPrint('提交失败: $e');
+      showDialog(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            title: Text('成功'),
+            content: Text('商品盘点清单上传失败！'),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: Text('确定'),
+              ),
+            ],
+          );
+        },
+      );
+      return;
     }
   }
 

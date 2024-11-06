@@ -95,12 +95,20 @@ class BaseRequest {
 
   void logRequest(RequestOptions options) {
     debugPrint("\n================== 请求数据 ==========================");
+    debugPrint("params = ${_prettyJson(options)}");
     debugPrint("url = ${options.uri}");
     debugPrint("headers = ${options.headers}");
     debugPrint("params = ${options.data}");
     debugPrint("method = ${options.method}");
   }
 
+  String _prettyJson(dynamic data) {
+    if (data is Map<String, dynamic>) {
+      return JsonEncoder.withIndent('  ').convert(data);
+    } else {
+      return data.toString();
+    }
+  }
   void logResponse(Response response) {
     debugPrint("\n================== 响应数据 ==========================");
     debugPrint("code = ${response.statusCode}");

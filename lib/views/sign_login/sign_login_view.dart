@@ -202,6 +202,9 @@ class _SignLoginViewState extends State<SignLoginView> {
     String campaignZoneJson = jsonEncode(responseData['campaignZone']);
     await prefs.setString('campaignZone_data', campaignZoneJson);
 
+    String staffRosterJson = jsonEncode(responseData['reference']);
+    await prefs.setString('staffRoster_data', staffRosterJson);
+
     if (responseData['campaignZone'].containsKey('store')) {
       String storeJson = jsonEncode(responseData['campaignZone']['store']);
       await prefs.setString('store_data', storeJson);

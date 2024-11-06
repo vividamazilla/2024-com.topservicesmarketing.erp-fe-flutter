@@ -119,6 +119,23 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
 
         setState(() {}); // 更新 UI 以反映新的产品列表
       } else {
+        showDialog(
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              title: Text('提示'),
+              content: Text('今日无赠品数据'),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: Text('确定'),
+                ),
+              ],
+            );
+          },
+        );
         debugPrint('Unexpected response structure: ${response?.data}');
       }
     } catch (e) {
@@ -233,7 +250,7 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
               builder: (context) {
                 return AlertDialog(
                   title: Text('成功'),
-                  content: Text('表单提交成功！'),
+                  content: Text('保存赠品记录成功！'),
                   actions: [
                     TextButton(
                       onPressed: () {

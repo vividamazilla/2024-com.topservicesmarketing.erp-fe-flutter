@@ -1,0 +1,195 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import '../../utils/http/base_request.dart';
+
+class ChangePasswordView extends StatefulWidget {
+  static const String routeName = "ChangePasswordView";
+
+  const ChangePasswordView({super.key});
+
+  @override
+  State<ChangePasswordView> createState() => _ChangePasswordViewState();
+}
+
+class _ChangePasswordViewState extends State<ChangePasswordView> {
+  final TextEditingController _currentPasswordController = TextEditingController();
+  final TextEditingController _newPasswordController = TextEditingController();
+  final TextEditingController _confirmNewPasswordController = TextEditingController();
+
+  final _formKey = GlobalKey<FormState>();
+
+  bool _isSubmitting = false;
+  String _errorMessage = '';
+
+  Map<String, dynamic> _userData = {};
+
+  @override
+  void initState() {
+    super.initState();
+    fetchGetUser();
+  }
+
+  Future<void> fetchGetUser() async {
+    final response = await BaseRequest().toGet('/staff');
+
+    if (response != null && response.statusCode == 200 && response.data != null) {
+      final Map<String, dynamic> data = response.data;
+      setState(() {
+        _userData = {
+          "activated": data['activated'],
+          "active": data['active'],
+          "altText": data['altText'],
+          "avatar": data['avatar'],
+          "client": {
+            "active": data['client']['active']??null,
+            "contact": data['client']['contact']??null,
+            "contactEmail": data['client']['contactEmail']??null,
+            "contactPerson": data['client']['contactPerson']??null,
+            "id": data['client']['id']??null,
+            "made": data['client']['made']??null,
+            "name": data['client']['name']??null,
+            "profile": data['client']['profile']??null,
+            "purged": data['client']['purged']??null,
+            "reference":data['client']['reference']??null,
+            "revised":data['client']['revised']??null
+          }??null,
+          "contact":data['contact'],
+          "email": data['email'],
+          "employedSince": data['employedSince'],
+          "id": data['id'],
+          "identifier": data['identifier'],
+          "identity": data['identity'],
+          "locale": data['locale'],
+          "made": data['made'],
+          "name":data['name'],
+          "password": data['password'],
+          "purged": data['purged'],
+          "reference": data['reference'],
+          "revised": data['revised']
+        };
+      });
+    } else {
+      setState(() {
+        _errorMessage = '获取用户信息失败，请稍后再试。';
+      });
+    }
+  }
+
+  Future<void> changePassword() async {
+    if (_formKey.currentState!.validate()) {
+      setState(() {
+        _isSubmitting = true;
+        _errorMessage = '';
+      });
+
+      final newPassword = _newPasswordController.text;
+      _userData['password']=newPassword;
+      // 构建请求体
+      final requestBody = {
+        ..._userData,
+      };
+
+      final response = await BaseRequest().toPut('/staff', data: requestBody);
+
+      if (response != null && response.statusCode == 200) {
+        // 密码更改成功
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('密码更改成功！')),
+        );
+        Navigator.pop(context); // 返回上一页
+      } else {
+        // 密码更改失败
+        setState(() {
+          _isSubmitting = false;
+          _errorMessage = '密码更改失败，请稍后再试。';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('修改密码',style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Form(
+          key: _formKey,
+          child: ListView( // 使用ListView以适应不同屏幕大小
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.5), spreadRadius: 1, blurRadius: 5)],
+                ),
+                child: Column(
+                  children: [
+                    TextFormField(
+                      controller: _newPasswordController,
+                      obscureText: true,
+                      decoration: InputDecoration(
+                        labelText: '新密码',
+                        border: OutlineInputBorder(),
+                        prefixIcon: Icon(Icons.lock),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return '请输入新密码';
+                        }
+                        if (value.length < 6) {
+                          return '密码至少需要6个字符';
+                        }
+                        return null;
+                      },
+                    ),
+                    SizedBox(height: 16),
+                    TextFormField(
+                      controller: _confirmNewPasswordController,
+                      obscureText: true,
+                      decoration: InputDecoration(
+                        labelText: '确认新密码',
+                        border: OutlineInputBorder(),
+                        prefixIcon: Icon(Icons.lock),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return '请确认新密码';
+                        }
+                        if (value != _newPasswordController.text) {
+                          return '两次输入的密码不一致';
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              if (_errorMessage.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 16.0),
+                  child: Text(
+                    _errorMessage,
+                    style: TextStyle(color: Colors.red),
+                  ),
+                ),
+              SizedBox(height: 32),
+              ElevatedButton(
+                onPressed: _isSubmitting ? null : changePassword,
+                style: ElevatedButton.styleFrom(
+                  foregroundColor: Colors.white, backgroundColor: Theme.of(context).primaryColor,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  padding: EdgeInsets.symmetric(horizontal: 50, vertical: 15),
+                ),
+                child: Text(_isSubmitting ? '提交中...' : '提交'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

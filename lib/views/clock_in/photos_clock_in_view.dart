@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../generated/l10n.dart';
 import '../../utils/http/base_request.dart';
+import 'clock_in_view.dart';
 
 class PhotosClockInView extends StatefulWidget {
   static const String routeName = "PhotosClockInView";
@@ -21,15 +22,37 @@ class PhotosClockInView extends StatefulWidget {
 
 class _PhotosClockInViewState extends State<PhotosClockInView> {
   XFile? photoFile;
+  String? clockType;
+  String? staffRosterJson;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _initializeParameters();
+  }
+
+  Future<void> _initializeParameters() async {
+    final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>;
+    if (args != null) {
+      clockType = args['clockType'];
+      staffRosterJson = args['staffRosterJson'];
+      print(clockType);
+    }
+  }
 
   Future<void> submitForm() async {
+    if (clockType == null) {
+      print('缺少必要的参数');
+      return;
+    }
+
     final prefs = await SharedPreferences.getInstance();
     String reference = '';
 
-    String? campaignZoneJson = prefs.getString('campaignZone_data');
-    if (campaignZoneJson != null) {
-      Map<String, dynamic> campaignZone = jsonDecode(campaignZoneJson);
-      reference = campaignZone['reference'] ?? '';
+    String? staffRosterJson = prefs.getString('staffRoster_data');
+    if (staffRosterJson != null) {
+      var staffRoster = jsonDecode(staffRosterJson);
+      reference = staffRoster ?? '';
     }
 
     if (reference.isEmpty) {
@@ -57,7 +80,24 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
       );
       return;
     }
-
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return WillPopScope(
+          onWillPop: () async => false,
+          child: AlertDialog(
+            content: Row(
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(width: 16),
+                Text('正在提交...'),
+              ],
+            ),
+          ),
+        );
+      },
+    );
     try {
       FormData formData = FormData.fromMap({
         "file": await MultipartFile.fromFile(
@@ -88,7 +128,7 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
           double longitude = position.longitude;
 
           Map<String, dynamic> requestData = {
-            "clockType": "CLOCK_IN",
+            "clockType": clockType,
             "geoLatitude": latitude,
             "geoLongitude": longitude,
             "photo": imageReference,
@@ -105,8 +145,28 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
               context: context,
               builder: (context) {
                 return AlertDialog(
-                  title: Text('成功'),
+                  title: Text('通知'),
                   content: Text('上传成功！'),
+                  actions: [
+                    TextButton(
+                      onPressed: () {
+                        Navigator.of(context).pop(); // 关闭对话框
+                        Navigator.of(context).pop(); // 返回上一页
+                        Navigator.of(context).pop(true); // 返回上一页并传递 true
+                      },
+                      child: Text('确定'),
+                    ),
+                  ],
+                );
+              },
+            );
+          } else {
+            showDialog(
+              context: context,
+              builder: (context) {
+                return AlertDialog(
+                  title: Text('通知'),
+                  content: Text('上传失败！'),
                   actions: [
                     TextButton(
                       onPressed: () {
@@ -118,14 +178,44 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
                 );
               },
             );
-          } else {
-            print('上传失败：${formResponse?.statusCode}');
           }
         } else {
-          print('上传响应数据格式不正确或 reference 缺失');
+          showDialog(
+            context: context,
+            builder: (context) {
+              return AlertDialog(
+                title: Text('通知'),
+                content: Text('图片上传失败！'),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    child: Text('确定'),
+                  ),
+                ],
+              );
+            },
+          );
         }
       } else {
-        print('图片上传失败：${uploadResponse?.statusCode}');
+        showDialog(
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              title: Text('通知'),
+              content: Text('图片上传失败！'),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: Text('确定'),
+                ),
+              ],
+            );
+          },
+        );
       }
     } catch (e) {
       print('请求失败: $e');
@@ -134,7 +224,7 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
 
   void takePhoto() async {
     final pickedFile =
-        await ImagePicker().pickImage(source: ImageSource.camera);
+    await ImagePicker().pickImage(source: ImageSource.camera);
     if (pickedFile != null) {
       setState(() {
         photoFile = pickedFile;
@@ -197,7 +287,7 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
                         ? S.current.Upload2
                         : S.current.Take_photo,
                     style:
-                        TextStyle(fontSize: 20.0, fontWeight: FontWeight.w600),
+                    TextStyle(fontSize: 20.0, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../common/public_keys.dart';
 import '../../model/product.dart';
+import '../../model/typeCategories.dart';
 import '../../tools.dart';
 import '../../utils/http/base_request.dart';
 import 'package:http/http.dart' as http;
@@ -112,25 +113,21 @@ class CustomDrawer extends StatelessWidget {
 }
 
 class _ProductCatalogViewState extends State<ProductCatalogView> {
-  List<String> categories2 = ['综合推荐', '全部库存', '供应商', '上新'];
-  List<String> categories1 = [
-    '全部商品',
-    '瑞士蓮',
-    '丹麥曲奇',
-    '美心',
-    '嘉顿麦',
-    'Calbee',
-    '麵食類'
-  ];
+  List<String> categories = ['综合推荐', '全部库存', '供应商', '上新'];
+  List<TypeCategories> typeCategories = [];
   List<Product> productList = []; // 商品列表
+  List<Product> filteredProducts= [];
   Cart cart = Cart(); // 创建购物车实例
   Map<String, TextEditingController> controllers = {}; // 输入框控制器
   int selectedIndex = 0;
   int selectedIndex2 = 0;
+  String selectedReferences = "";
+
   @override
   void initState() {
     super.initState();
     fetchProducts(); // 获取商品数据
+    fetchProductsType();
   }
 
   Future<void> fetchProducts() async {
@@ -197,6 +194,42 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
           }
         }
 
+        updateProductList("");
+        // 更新 UI 状态
+        setState(() {}); // 更新 UI 以反映新的产品列表和图片
+      } else {
+        debugPrint('Unexpected response structure: ${response?.data}');
+      }
+    } catch (e) {
+      debugPrint('Failed to fetch products: $e');
+    }
+  }
+
+  Future<void> fetchProductsType() async{
+    try {
+      // 第一次请求获取商品列表
+      final response = await BaseRequest().toGet('/misc/type/product');
+
+      if (response != null && response.data is List) {
+        // 清空之前的产品列表以避免重复数据
+        typeCategories.clear();
+
+        // 从 API 响应中解析产品列表
+        typeCategories = (response.data as List)
+            .map((item) => TypeCategories.fromJson(item))
+            .toList();
+
+        // 在列表开头插入一个 "全部商品" 对象
+        typeCategories.insert(0, TypeCategories(
+          id: 0, // 可以选择一个特殊的 ID，例如 0
+          reference: "",
+          name: "全部商品",
+          active: 1, // 假设 "全部商品" 是活跃的
+          made: 0, // 可以选择一个空字符串或当前时间戳
+          revised: null,
+          purged: null,
+        ));
+
         // 更新 UI 状态
         setState(() {}); // 更新 UI 以反映新的产品列表和图片
       } else {
@@ -228,6 +261,21 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
       debugPrint(
           'Product: ${product.name}, Quantity: ${cart.getQuantity(product)}, Price: \$${product.price.toStringAsFixed(2)}');
     }
+  }
+
+  void updateProductList(String selectedReferences){
+    if (selectedReferences.isEmpty) {
+      // 如果选中的是 "全部商品"，则显示所有产品
+      filteredProducts = productList;
+    } else {
+      // 根据 selectedReference 过滤产品列表
+      filteredProducts = productList.where((product) {
+        return product.productType.reference == selectedReferences;
+      }).toList();
+    }
+
+    // 更新 UI 状态
+    setState(() {});
   }
 
   Future<void> _handleCheckout() async {
@@ -367,24 +415,48 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
   Future<void> searchProduct(String query) async {
     try {
       // 根据是否有查询参数决定是否传递参数
-      final parameters = query.isNotEmpty ? {'q': query} : null;
+      final parameters = query.isNotEmpty ? {'keyword': query} : null;
 
       // 调用toGet方法获取商品数据
       final response = await BaseRequest()
-          .toGet('/misc/type/product', parameters: parameters);
+          .toGet('/stock/products', parameters: parameters);
 
       if (response != null && response.data is List) {
         // 清空之前的产品列表以避免重复数据
-        productList.clear();
+        filteredProducts.clear();
 
         // 从API响应中解析产品列表
-        productList = (response.data as List)
+        filteredProducts = (response.data as List)
             .map((item) => Product.fromJson(item)) // 确保你实现了 fromJson 方法
             .toList();
 
         // 为每个产品创建一个对应的 TextEditingController
-        for (var product in productList) {
+        for (var product in filteredProducts) {
           controllers[product.reference] = TextEditingController();
+        }
+        for (var product in filteredProducts) {
+          if (product.photo != null && product.photo!.isNotEmpty) {
+            try {
+              // 使用 http 包直接发送请求
+              var baseUrl= PublicKeys.baseUrl;
+              final response = await http.get(
+                Uri.parse('$baseUrl/misc/extern/asset/${product.photo}'),
+                headers: {
+                  'Accept': 'application/octet-stream',
+                },
+              );
+
+              if (response.statusCode == 200) {
+                // 直接使用二进制数据
+                product.photoData = response.bodyBytes;
+                debugPrint('Successfully retrieved photo data with length: ${product.photoData!.length}');
+              } else {
+                debugPrint('Failed to fetch photo with status: ${response.statusCode}');
+              }
+            } catch (e) {
+              debugPrint('Failed to fetch product photo: $e');
+            }
+          }
         }
 
         // 更新UI状态
@@ -656,7 +728,7 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
             height: 40, // 调整高度
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              itemCount: categories2.length,
+              itemCount: categories.length,
               itemBuilder: (context, index) {
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 5), // 缩小边距
@@ -677,7 +749,7 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                       mainAxisSize: MainAxisSize.min, // 调整行大小以适应内容
                       children: [
                         Text(
-                          categories2[index],
+                          categories[index],
                           style: TextStyle(
                             color: selectedIndex == index
                                 ? Colors.black
@@ -706,11 +778,11 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                 Container(
                   width: 120,
                   child: ListView.builder(
-                    itemCount: categories1.length,
+                    itemCount: typeCategories.length,
                     itemBuilder: (context, index) {
                       return ListTile(
                         title: Text(
-                          categories1[index],
+                          typeCategories[index].name,
                           style: TextStyle(
                             color: selectedIndex2 == index
                                 ? Colors.black
@@ -720,6 +792,8 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                         onTap: () {
                           setState(() {
                             selectedIndex2 = index; // 更新选中的列表项索引
+                            selectedReferences = typeCategories[index].reference;
+                            updateProductList(selectedReferences);
                           });
                         },
                       );
@@ -729,9 +803,9 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                 // 商品列表
                 Expanded(
                   child: ListView.builder(
-                    itemCount: productList.length,
+                    itemCount: filteredProducts.length,
                     itemBuilder: (context, index) {
-                      final product = productList[index];
+                      final product = filteredProducts[index];
                       int quantity = cart.getQuantity(product); // 获取当前商品的数量
 
                       return Card(

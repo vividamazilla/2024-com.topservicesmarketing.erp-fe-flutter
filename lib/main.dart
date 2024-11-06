@@ -23,10 +23,9 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    ScreenUtil.initialize(standardWidth: 375, standardHeight: 812);
+   //ScreenUtil.initialize(standardWidth: 375, standardHeight: 812);
 
     return MaterialApp(
-      title: '', // 去掉应用标题
       builder: BotToastInit(),
       navigatorObservers: [
         BotToastNavigatorObserver(),
