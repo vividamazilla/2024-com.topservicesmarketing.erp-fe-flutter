@@ -32,7 +32,8 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
   }
 
   Future<void> _initializeParameters() async {
-    final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>;
+    final args =
+        ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>;
     if (args != null) {
       clockType = args['clockType'];
       staffRosterJson = args['staffRosterJson'];
@@ -60,26 +61,7 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
       return;
     }
 
-    if (photoFile == null) {
-      showDialog(
-        context: context,
-        builder: (context) {
-          return AlertDialog(
-            title: Text('错误'),
-            content: Text('请先拍摄或选择一张照片'),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-                child: Text('确定'),
-              ),
-            ],
-          );
-        },
-      );
-      return;
-    }
+
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -224,7 +206,7 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
 
   void takePhoto() async {
     final pickedFile =
-    await ImagePicker().pickImage(source: ImageSource.camera);
+        await ImagePicker().pickImage(source: ImageSource.camera);
     if (pickedFile != null) {
       setState(() {
         photoFile = pickedFile;
@@ -287,7 +269,7 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
                         ? S.current.Upload2
                         : S.current.Take_photo,
                     style:
-                    TextStyle(fontSize: 20.0, fontWeight: FontWeight.w600),
+                        TextStyle(fontSize: 20.0, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),

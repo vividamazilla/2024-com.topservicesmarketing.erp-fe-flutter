@@ -37,36 +37,38 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
       final Map<String, dynamic> data = response.data;
       setState(() {
         _userData = {
-          "activated": data['activated'],
-          "active": data['active'],
-          "altText": data['altText'],
-          "avatar": data['avatar'],
-          "client": {
-            "active": data['client']['active']??null,
-            "contact": data['client']['contact']??null,
-            "contactEmail": data['client']['contactEmail']??null,
-            "contactPerson": data['client']['contactPerson']??null,
-            "id": data['client']['id']??null,
-            "made": data['client']['made']??null,
-            "name": data['client']['name']??null,
-            "profile": data['client']['profile']??null,
-            "purged": data['client']['purged']??null,
-            "reference":data['client']['reference']??null,
-            "revised":data['client']['revised']??null
-          }??null,
-          "contact":data['contact'],
-          "email": data['email'],
-          "employedSince": data['employedSince'],
-          "id": data['id'],
-          "identifier": data['identifier'],
-          "identity": data['identity'],
-          "locale": data['locale'],
-          "made": data['made'],
-          "name":data['name'],
-          "password": data['password'],
-          "purged": data['purged'],
-          "reference": data['reference'],
-          "revised": data['revised']
+          "activated": data['activated'] ?? false,
+          "active": data['active'] ?? false,
+          "altText": data['altText'] ?? '',
+          "avatar": data['avatar'] ?? '',
+          "client": data['client'] != null
+              ? {
+            "active": data['client']['active'] ?? false,
+            "contact": data['client']['contact'] ?? '',
+            "contactEmail": data['client']['contactEmail'] ?? '',
+            "contactPerson": data['client']['contactPerson'] ?? '',
+            "id": data['client']['id'] ?? null,
+            "made": data['client']['made'] ?? null,
+            "name": data['client']['name'] ?? '',
+            "profile": data['client']['profile'] ?? '',
+            "purged": data['client']['purged'] ?? null,
+            "reference": data['client']['reference'] ?? '',
+            "revised": data['client']['revised'] ?? null
+          }
+              : null,
+          "contact": data['contact'] ?? '',
+          "email": data['email'] ?? '',
+          "employedSince": data['employedSince'] ?? null,
+          "id": data['id'] ?? null,
+          "identifier": data['identifier'] ?? '',
+          "identity": data['identity'] ?? '',
+          "locale": data['locale'] ?? '',
+          "made": data['made'] ?? null,
+          "name": data['name'] ?? '',
+          "password": data['password'] ?? '',
+          "purged": data['purged'] ?? null,
+          "reference": data['reference'] ?? '',
+          "revised": data['revised'] ?? null
         };
       });
     } else {
@@ -84,12 +86,13 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
       });
 
       final newPassword = _newPasswordController.text;
-      _userData['password']=newPassword;
+      _userData['password'] = newPassword;
       // 构建请求体
       final requestBody = {
         ..._userData,
       };
 
+      print(_userData);
       final response = await BaseRequest().toPut('/staff', data: requestBody);
 
       if (response != null && response.statusCode == 200) {
@@ -112,19 +115,28 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('修改密码',style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),),
+        title: Text(
+          '修改密码',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+        ),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Form(
           key: _formKey,
-          child: ListView( // 使用ListView以适应不同屏幕大小
+          child: ListView(
+            // 使用ListView以适应不同屏幕大小
             children: [
               Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(10),
-                  boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.5), spreadRadius: 1, blurRadius: 5)],
+                  boxShadow: [
+                    BoxShadow(
+                        color: Colors.grey.withOpacity(0.5),
+                        spreadRadius: 1,
+                        blurRadius: 5)
+                  ],
                 ),
                 child: Column(
                   children: [
@@ -180,8 +192,10 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
               ElevatedButton(
                 onPressed: _isSubmitting ? null : changePassword,
                 style: ElevatedButton.styleFrom(
-                  foregroundColor: Colors.white, backgroundColor: Theme.of(context).primaryColor,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  foregroundColor: Colors.white,
+                  backgroundColor: Theme.of(context).primaryColor,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10)),
                   padding: EdgeInsets.symmetric(horizontal: 50, vertical: 15),
                 ),
                 child: Text(_isSubmitting ? '提交中...' : '提交'),

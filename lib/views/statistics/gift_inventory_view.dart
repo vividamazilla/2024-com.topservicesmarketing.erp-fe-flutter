@@ -49,8 +49,7 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
     }
 
     try {
-      final response =
-          await BaseRequest().toGet('/campaign/$reference/gifts');
+      final response = await BaseRequest().toGet('/campaign/$reference/gifts');
 
       if (response != null && response.data is List) {
         var dataList = response.data as List;
@@ -60,12 +59,12 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
         productList = dataList.map((item) {
           return Gift.fromJson(item);
         }).toList();
-      // 对每个产品的 photo 字段重新请求图片的数据流
+        // 对每个产品的 photo 字段重新请求图片的数据流
         for (var Gift in productList) {
           if (Gift.photo != null && Gift.photo!.isNotEmpty) {
             try {
               // 使用 http 包直接发送请求
-              var baseUrl= PublicKeys.baseUrl;
+              var baseUrl = PublicKeys.baseUrl;
 
               final response = await http.get(
                 Uri.parse('$baseUrl/misc/extern/asset/${Gift.photo}'),
@@ -77,9 +76,11 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
               if (response.statusCode == 200) {
                 // 直接使用二进制数据
                 Gift.photoData = response.bodyBytes;
-                debugPrint('Successfully retrieved photo data with length: ${Gift.photoData!.length}');
+                debugPrint(
+                    'Successfully retrieved photo data with length: ${Gift.photoData!.length}');
               } else {
-                debugPrint('Failed to fetch photo with status: ${response.statusCode}');
+                debugPrint(
+                    'Failed to fetch photo with status: ${response.statusCode}');
               }
             } catch (e) {
               debugPrint('Failed to fetch product photo: $e');
@@ -122,7 +123,6 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
     super.dispose();
   }
 
-
   Future<void> submit() async {
     List<Map<String, dynamic>> productData = [];
 
@@ -144,7 +144,8 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
     try {
       if (campaignZoneJson != null) {
         campaignZone = jsonDecode(campaignZoneJson) as Map<String, dynamic>;
-        reference = campaignZone['reference']??''; // 这里应该是你从 campaignZone 中获取的唯一标识
+        reference =
+            campaignZone['reference'] ?? ''; // 这里应该是你从 campaignZone 中获取的唯一标识
       } else {
         debugPrint('No campaignZone_data found in SharedPreferences.');
         return;
@@ -201,29 +202,29 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
                             margin: EdgeInsets.only(right: 12.w),
                             child: productList[index].photoData != null
                                 ? Image.memory(
-                              productList[index].photoData!,
-                              width: 88.w,
-                              height: 94.w,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Image.asset(
-                                  Assets.images404,
-                                  width: 88.w,
-                                  height: 94.w,
-                                ); // 如果加载失败，显示默认图片
-                              },
-                            )
+                                    productList[index].photoData!,
+                                    width: 88.w,
+                                    height: 94.w,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Image.asset(
+                                        Assets.images404,
+                                        width: 88.w,
+                                        height: 94.w,
+                                      ); // 如果加载失败，显示默认图片
+                                    },
+                                  )
                                 : Image.network(
-                              '/misc/extern/asset/${productList[index].photo}', // 使用网络图片
-                              width: 88.w,
-                              height: 94.w,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Image.asset(
-                                  Assets.images404,
-                                  width: 88.w,
-                                  height: 94.w,
-                                ); // 如果加载失败，显示默认图片
-                              },
-                            ),
+                                    '/misc/extern/asset/${productList[index].photo}', // 使用网络图片
+                                    width: 88.w,
+                                    height: 94.w,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Image.asset(
+                                        Assets.images404,
+                                        width: 88.w,
+                                        height: 94.w,
+                                      ); // 如果加载失败，显示默认图片
+                                    },
+                                  ),
                           ),
                           SizedBox(width: 16),
                           Expanded(
@@ -316,21 +317,33 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
                                       ],
                                       onChanged: (value) {
                                         int quantity = int.tryParse(value) ?? 0;
-                                        int stockQuantity = productList[index].stockQuantity; // 使用商品的库存数量
-                                        double totalPrice = stockQuantity.toDouble() - quantity.toDouble(); // 将 int 转换为 double
+                                        int stockQuantity = productList[index]
+                                            .stockQuantity; // 使用商品的库存数量
+                                        double totalPrice = stockQuantity
+                                                .toDouble() -
+                                            quantity
+                                                .toDouble(); // 将 int 转换为 double
 
                                         if (totalPrice < 0) {
                                           // 如果总价小于0，恢复之前的数量，并弹出提示框
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            SnackBar(content: Text('输入的数量超过库存数量')),
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                                content: Text('输入的数量超过库存数量')),
                                           );
                                           setState(() {
-                                            countControllers[index].text = (int.tryParse(countControllers[index].text) ?? 0).toString();
+                                            countControllers[index]
+                                                .text = (int.tryParse(
+                                                        countControllers[index]
+                                                            .text) ??
+                                                    0)
+                                                .toString();
                                           });
                                         } else {
                                           // 否则，更新总价
                                           setState(() {
-                                            totalControllers[index].text = totalPrice.toStringAsFixed(0);
+                                            totalControllers[index].text =
+                                                totalPrice.toStringAsFixed(0);
                                           });
                                         }
                                       },
@@ -390,7 +403,6 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
               },
             ),
           ),
-
           Padding(
             padding: const EdgeInsets.symmetric(
                 vertical: 16, horizontal: 10), // 垂直方向16px，水平方向10px

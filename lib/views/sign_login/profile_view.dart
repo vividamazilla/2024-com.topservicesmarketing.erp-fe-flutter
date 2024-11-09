@@ -50,7 +50,9 @@ class _ProfileViewState extends State<ProfileView> {
   Future<void> fetchGetUser() async {
     final response = await BaseRequest().toGet('/staff');
 
-    if (response != null && response.statusCode == 200 && response.data != null) {
+    if (response != null &&
+        response.statusCode == 200 &&
+        response.data != null) {
       final Map<String, dynamic> data = response.data;
 
       setState(() {
@@ -58,7 +60,9 @@ class _ProfileViewState extends State<ProfileView> {
         userIdentifier = data['identifier'] ?? '未知编号';
         userEmail = data['email'] ?? '无';
         userContact = data['contact'] ?? '无';
-        userEmployedSince = data['employedSince'] != null ? formatDateTime(data['employedSince']) : '未知';
+        userEmployedSince = data['employedSince'] != null
+            ? formatDateTime(data['employedSince'])
+            : '未知';
         userLocale = data['locale'] ?? '无';
         userAvatar = data['avatar'] ?? '无';
         userActivated = data['activated'] == 1;
@@ -120,7 +124,8 @@ class _ProfileViewState extends State<ProfileView> {
           children: [
             Card(
               elevation: 2,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
@@ -150,53 +155,73 @@ class _ProfileViewState extends State<ProfileView> {
                     ),
                     Divider(),
                     ListTile(
-                      leading: Icon(Icons.location_on, color: Theme.of(context).primaryColor),
-                      title: Text('地址: $address', style: TextStyle(fontSize: 16)),
+                      leading: Icon(Icons.location_on,
+                          color: Theme.of(context).primaryColor),
+                      title:
+                          Text('地址: $address', style: TextStyle(fontSize: 16)),
                     ),
                     Divider(),
                     ListTile(
-                      leading: Icon(Icons.person, color: Theme.of(context).primaryColor),
-                      title: Text('销售员: $salesman', style: TextStyle(fontSize: 16)),
+                      leading: Icon(Icons.person,
+                          color: Theme.of(context).primaryColor),
+                      title: Text('销售员: $salesman',
+                          style: TextStyle(fontSize: 16)),
                     ),
                     Divider(),
                     ListTile(
-                      leading: Icon(Icons.email, color: Theme.of(context).primaryColor),
-                      title: Text('邮箱: $userEmail', style: TextStyle(fontSize: 16)),
+                      leading: Icon(Icons.email,
+                          color: Theme.of(context).primaryColor),
+                      title: Text('邮箱: $userEmail',
+                          style: TextStyle(fontSize: 16)),
                     ),
                     Divider(),
                     ListTile(
-                      leading: Icon(Icons.phone, color: Theme.of(context).primaryColor),
-                      title: Text('联系方式: $userContact', style: TextStyle(fontSize: 16)),
+                      leading: Icon(Icons.phone,
+                          color: Theme.of(context).primaryColor),
+                      title: Text('联系方式: $userContact',
+                          style: TextStyle(fontSize: 16)),
                     ),
                     Divider(),
                     ListTile(
-                      leading: Icon(Icons.calendar_today, color: Theme.of(context).primaryColor),
-                      title: Text('入职日期: $userEmployedSince', style: TextStyle(fontSize: 16)),
+                      leading: Icon(Icons.calendar_today,
+                          color: Theme.of(context).primaryColor),
+                      title: Text('入职日期: $userEmployedSince',
+                          style: TextStyle(fontSize: 16)),
                     ),
                     Divider(),
                     ListTile(
-                      leading: Icon(Icons.language, color: Theme.of(context).primaryColor),
-                      title: Text('地区: $userLocale', style: TextStyle(fontSize: 16)),
+                      leading: Icon(Icons.language,
+                          color: Theme.of(context).primaryColor),
+                      title: Text('地区: $userLocale',
+                          style: TextStyle(fontSize: 16)),
                     ),
                     Divider(),
                     ListTile(
-                      leading: Icon(Icons.check_circle, color: Theme.of(context).primaryColor),
-                      title: Text('已激活: ${userActivated ? '是' : '否'}', style: TextStyle(fontSize: 16)),
+                      leading: Icon(Icons.check_circle,
+                          color: Theme.of(context).primaryColor),
+                      title: Text('已激活: ${userActivated ? '是' : '否'}',
+                          style: TextStyle(fontSize: 16)),
                     ),
                     Divider(),
                     ListTile(
-                      leading: Icon(Icons.toggle_on, color: Theme.of(context).primaryColor),
-                      title: Text('活跃: ${userActive ? '是' : '否'}', style: TextStyle(fontSize: 16)),
+                      leading: Icon(Icons.toggle_on,
+                          color: Theme.of(context).primaryColor),
+                      title: Text('活跃: ${userActive ? '是' : '否'}',
+                          style: TextStyle(fontSize: 16)),
                     ),
                     Divider(),
                     ListTile(
-                      leading: Icon(Icons.date_range, color: Theme.of(context).primaryColor),
-                      title: Text('创建时间: ${formatDateTime(userMade)}', style: TextStyle(fontSize: 16)),
+                      leading: Icon(Icons.date_range,
+                          color: Theme.of(context).primaryColor),
+                      title: Text('创建时间: ${formatDateTime(userMade)}',
+                          style: TextStyle(fontSize: 16)),
                     ),
                     Divider(),
                     ListTile(
-                      leading: Icon(Icons.update, color: Theme.of(context).primaryColor),
-                      title: Text('最后修改时间: ${formatDateTime(userRevised)}', style: TextStyle(fontSize: 16)),
+                      leading: Icon(Icons.update,
+                          color: Theme.of(context).primaryColor),
+                      title: Text('最后修改时间: ${formatDateTime(userRevised)}',
+                          style: TextStyle(fontSize: 16)),
                     ),
                     Divider(),
                   ],

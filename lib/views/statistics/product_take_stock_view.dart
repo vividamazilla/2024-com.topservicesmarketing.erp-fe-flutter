@@ -59,12 +59,12 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
         productList = (response.data as List)
             .map((item) => Product.fromJson(item))
             .toList();
-      // 对每个产品的 photo 字段重新请求图片的数据流
+        // 对每个产品的 photo 字段重新请求图片的数据流
         for (var product in productList) {
           if (product.photo != null && product.photo!.isNotEmpty) {
             try {
               // 使用 http 包直接发送请求
-              var baseUrl= PublicKeys.baseUrl;
+              var baseUrl = PublicKeys.baseUrl;
               final response = await http.get(
                 Uri.parse('$baseUrl/misc/extern/asset/${product.photo}'),
                 headers: {
@@ -76,7 +76,8 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
                 // 直接使用二进制数据
                 product.photoData = response.bodyBytes;
               } else {
-                debugPrint('Failed to fetch photo with status: ${response.statusCode}');
+                debugPrint(
+                    'Failed to fetch photo with status: ${response.statusCode}');
               }
             } catch (e) {
               debugPrint('Failed to fetch product photo: $e');
@@ -349,29 +350,29 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
                             margin: EdgeInsets.only(right: 12.w),
                             child: productList[index].photoData != null
                                 ? Image.memory(
-                              productList[index].photoData!,
-                              width: 88.w,
-                              height: 94.w,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Image.asset(
-                                  Assets.images404,
-                                  width: 88.w,
-                                  height: 94.w,
-                                ); // 如果加载失败，显示默认图片
-                              },
-                            )
+                                    productList[index].photoData!,
+                                    width: 88.w,
+                                    height: 94.w,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Image.asset(
+                                        Assets.images404,
+                                        width: 88.w,
+                                        height: 94.w,
+                                      ); // 如果加载失败，显示默认图片
+                                    },
+                                  )
                                 : Image.network(
-                              '/misc/extern/asset/${productList[index].photo}', // 使用网络图片
-                              width: 88.w,
-                              height: 94.w,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Image.asset(
-                                  Assets.images404,
-                                  width: 88.w,
-                                  height: 94.w,
-                                ); // 如果加载失败，显示默认图片
-                              },
-                            ),
+                                    '/misc/extern/asset/${productList[index].photo}', // 使用网络图片
+                                    width: 88.w,
+                                    height: 94.w,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Image.asset(
+                                        Assets.images404,
+                                        width: 88.w,
+                                        height: 94.w,
+                                      ); // 如果加载失败，显示默认图片
+                                    },
+                                  ),
                           ),
                           SizedBox(width: 16),
                           Expanded(

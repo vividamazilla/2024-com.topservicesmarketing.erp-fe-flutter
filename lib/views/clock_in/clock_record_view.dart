@@ -46,13 +46,13 @@ class _ClockRecordViewState extends State<ClockRecordView> {
           final campaignZone = item['campaignZone'] as Map<String, dynamic>;
           final store = campaignZone['store'] as Map<String, dynamic>;
           String clockType = '';
-          if(item['clockType'] == 'CLOCK_IN'){
+          if (item['clockType'] == 'CLOCK_IN') {
             clockType = '上班打卡';
-          }else if(item['clockType'] == 'LUNCH_BEFORE'){
+          } else if (item['clockType'] == 'LUNCH_BEFORE') {
             clockType = '饭前打卡';
-          }else if(item['clockType'] == 'LUNCH_AFTER'){
+          } else if (item['clockType'] == 'LUNCH_AFTER') {
             clockType = '饭后打卡';
-          }else if(item['clockType'] == 'CLOCK_OUT'){
+          } else if (item['clockType'] == 'CLOCK_OUT') {
             clockType = '下班打卡';
           }
           final clockTime = DateFormat('HH:mm')

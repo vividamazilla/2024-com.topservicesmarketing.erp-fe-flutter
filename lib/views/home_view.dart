@@ -229,7 +229,8 @@ class _HomeViewState extends State<HomeView> {
 
     try {
       // 第一次请求获取商品列表
-      final response = await BaseRequest().toGet('/campaign/$reference/products');
+      final response =
+          await BaseRequest().toGet('/campaign/$reference/products');
 
       if (response != null && response.data is List) {
         // 清空之前的产品列表以避免重复数据
@@ -245,7 +246,7 @@ class _HomeViewState extends State<HomeView> {
           if (product.photo != null && product.photo!.isNotEmpty) {
             try {
               // 使用 http 包直接发送请求
-              var baseUrl= PublicKeys.baseUrl;
+              var baseUrl = PublicKeys.baseUrl;
               final response = await http.get(
                 Uri.parse('$baseUrl/misc/extern/asset/${product.photo}'),
                 headers: {
@@ -256,9 +257,9 @@ class _HomeViewState extends State<HomeView> {
               if (response.statusCode == 200) {
                 // 直接使用二进制数据
                 product.photoData = response.bodyBytes;
-                debugPrint('Successfully retrieved photo data with length: ${product.photoData!.length}');
               } else {
-                debugPrint('Failed to fetch photo with status: ${response.statusCode}');
+                debugPrint(
+                    'Failed to fetch photo with status: ${response.statusCode}');
               }
             } catch (e) {
               debugPrint('Failed to fetch product photo: $e');
@@ -275,6 +276,7 @@ class _HomeViewState extends State<HomeView> {
       debugPrint('Failed to fetch products: $e');
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -613,29 +615,29 @@ class _HomeViewState extends State<HomeView> {
                     margin: EdgeInsets.only(right: 12.w),
                     child: product.photoData != null
                         ? Image.memory(
-                      product.photoData!,
-                      width: 88.w,
-                      height: 94.w,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Image.asset(
-                          Assets.images404,
-                          width: 88.w,
-                          height: 94.w,
-                        ); // 如果加载失败，显示默认图片
-                      },
-                    )
+                            product.photoData!,
+                            width: 88.w,
+                            height: 94.w,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Image.asset(
+                                Assets.images404,
+                                width: 88.w,
+                                height: 94.w,
+                              ); // 如果加载失败，显示默认图片
+                            },
+                          )
                         : Image.network(
-                      '/misc/extern/asset/${product.photo}', // 使用网络图片
-                      width: 88.w,
-                      height: 94.w,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Image.asset(
-                          Assets.images404,
-                          width: 88.w,
-                          height: 94.w,
-                        ); // 如果加载失败，显示默认图片
-                      },
-                    ),
+                            '/misc/extern/asset/${product.photo}', // 使用网络图片
+                            width: 88.w,
+                            height: 94.w,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Image.asset(
+                                Assets.images404,
+                                width: 88.w,
+                                height: 94.w,
+                              ); // 如果加载失败，显示默认图片
+                            },
+                          ),
                   ),
                   Expanded(
                     child: Column(

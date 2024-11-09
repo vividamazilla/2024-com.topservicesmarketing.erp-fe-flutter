@@ -21,7 +21,8 @@ class _MyPageViewState extends State<MyPageView> {
 
   List<FunctionalItem> functionalAreaList = [
     //FunctionalItem(image: Assets.iconsArrowBigUpLinesFilled, label: S.current.Clock_in_apply),
-    FunctionalItem(image: Assets.iconsLocationFilled, label: S.current.Clock_record),
+    FunctionalItem(
+        image: Assets.iconsLocationFilled, label: S.current.Clock_record),
     //FunctionalItem(image: Assets.iconsCalculatorFilled, label: S.current.Sales_campaign),
   ];
 
@@ -30,7 +31,6 @@ class _MyPageViewState extends State<MyPageView> {
     super.initState();
     fetchGetUser(); // 初始化时获取数据
   }
-
 
   Future<void> fetchGetUser() async {
     final response = await BaseRequest().toGet('/staff');
@@ -59,7 +59,6 @@ class _MyPageViewState extends State<MyPageView> {
       'Content-Type': 'application/json; charset=utf-8',
     };
     final response = await BaseRequest().toPost('/oauth/revoke');
-
   }
 
   @override
@@ -122,7 +121,6 @@ class _MyPageViewState extends State<MyPageView> {
                               color: const Color(0xffFFFCEC),
                               borderRadius: BorderRadius.circular(80), // 设置圆角
                             ),
-
                             child: Image.asset(
                               entry.value.image,
                               width: 55.0,
@@ -196,7 +194,7 @@ class _MyPageViewState extends State<MyPageView> {
                     Icon(Icons.arrow_forward_ios, size: 16), // 右箭头图标
                   ],
                 ),
-                onTap: ()=>fetchExit(),
+                onTap: () => fetchExit(),
               ),
             ),
           ],

@@ -27,7 +27,7 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
   String userIdentifier = '加载中...';
   List<CampaignGift> productList = [];
   String? selectedValue;
-  
+
   Duration selectedDuration = const Duration(); // 用于存储选择的时间
   String giftQuantity = '';
   String? Giveaway;
@@ -142,7 +142,6 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
       debugPrint('Failed to fetch products: $e');
     }
   }
-
 
   Future<void> submitForm() async {
     final prefs = await SharedPreferences.getInstance();
@@ -331,7 +330,8 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
   Widget buildProductDetail() {
     return Container(
       margin: EdgeInsets.all(16.w),
-      padding: EdgeInsets.only(left: 14.w, right: 16.w, top: 19.w, bottom: 21.w),
+      padding:
+          EdgeInsets.only(left: 14.w, right: 16.w, top: 19.w, bottom: 21.w),
       decoration: BoxDecoration(
         color: const Color(0xffF7F7F7),
         borderRadius: BorderRadius.circular(8.w),
@@ -393,7 +393,8 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
           buildTextField(S.current.Number_of_pieces, (value) {
             giftQuantity = value;
           }),
-          buildDropdown(S.current.Giveaway, productList, selectedValue, (value) {
+          buildDropdown(S.current.Giveaway, productList, selectedValue,
+              (value) {
             setState(() {
               selectedValue = value;
             });
@@ -402,12 +403,13 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
       ),
     );
   }
+
   Widget buildDropdown(
-      String label,
-      List<CampaignGift> productList,
-      String? selectedValue,
-      ValueChanged<String?> onChanged,
-      ) {
+    String label,
+    List<CampaignGift> productList,
+    String? selectedValue,
+    ValueChanged<String?> onChanged,
+  ) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -444,7 +446,8 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
               });
             },
             isExpanded: true,
-            items: productList.map<DropdownMenuItem<String>>((CampaignGift CampaignGift) {
+            items: productList
+                .map<DropdownMenuItem<String>>((CampaignGift CampaignGift) {
               return DropdownMenuItem<String>(
                 value: CampaignGift.reference,
                 child: Container(
@@ -465,8 +468,6 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
       ],
     );
   }
-
-
 
   Widget buildTextField(String label, ValueChanged<String> onChanged) {
     return Row(

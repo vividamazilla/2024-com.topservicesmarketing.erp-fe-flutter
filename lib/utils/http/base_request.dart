@@ -40,8 +40,8 @@ class BaseRequest {
     } else {
       String username = '26112adb-de6c-4949-99a2-aba0b3cda040';
       String password = '4edfe0dd-f86d-4e32-a2c7-5b1e6d47547f';
-      String basicAuth =
-          'Basic ${base64Encode(utf8.encode('$username:$password'))}';
+      String basicAuth = 'Basic ${base64Encode(utf8.encode('$username:$password'))}';
+      print("basicAuth $basicAuth");
       dio.options.headers['Authorization'] = basicAuth;
     }
   }
@@ -109,6 +109,7 @@ class BaseRequest {
       return data.toString();
     }
   }
+
   void logResponse(Response response) {
     debugPrint("\n================== 响应数据 ==========================");
     debugPrint("code = ${response.statusCode}");
