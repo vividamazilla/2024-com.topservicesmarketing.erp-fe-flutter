@@ -228,7 +228,9 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
   Future<void> fetchGetUser() async {
     final response = await BaseRequest().toGet('/staff');
 
-    if (response != null && response.statusCode == 200 && response.data != null) {
+    if (response != null &&
+        response.statusCode == 200 &&
+        response.data != null) {
       final Map<String, dynamic> data = response.data;
 
       try {
@@ -259,7 +261,8 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
         dutyTimeTil = data['dutyTimeTil'] ?? '';
 
         // 将时间转换为更易读的格式
-        clockInTime = "上班時間 ${_convertTimeFormat(dutyTimeFrom)} - ${_convertTimeFormat(dutyTimeTil)}";
+        clockInTime =
+            "上班時間 ${_convertTimeFormat(dutyTimeFrom)} - ${_convertTimeFormat(dutyTimeTil)}";
 
         // 更新 clockList
         clockList = [
@@ -309,31 +312,45 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
   }
 
   Future<void> fetchGetClockRecord() async {
-    // 获取选中日期的00:00和24:00的时间戳
-    int from_timestamp = DateTime(selectedDate.year, selectedDate.month, selectedDate.day).millisecondsSinceEpoch;
-    int to_timestamp = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59).millisecondsSinceEpoch;
+    int from_timestamp =
+        DateTime(selectedDate.year, selectedDate.month, selectedDate.day)
+            .millisecondsSinceEpoch;
+    int to_timestamp = DateTime(
+            selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59)
+        .millisecondsSinceEpoch;
 
-    final response = await BaseRequest().toGet('/staff/attendance/from/$from_timestamp/to/$to_timestamp');
+    final response = await BaseRequest()
+        .toGet('/staff/attendance/from/$from_timestamp/to/$to_timestamp');
 
-    if (response != null && response.statusCode == 200 && response.data is List) {
+    if (response != null &&
+        response.statusCode == 200 &&
+        response.data is List) {
       final List<dynamic> data = response.data;
 
-      // 遍历数据并确定 clockIn 和 clockOut 的状态
       List<String> clockTimes = ['', ''];
+      clockPhotos = [[], [], [], []]; // 初始化每种打卡类型的列表
+
       for (var item in data) {
         final clockType = item['clockType'];
-        final clockTime = DateFormat('hh:mm a').format(DateTime.fromMillisecondsSinceEpoch(item['made']));
+        final clockTime = DateFormat('hh:mm a')
+            .format(DateTime.fromMillisecondsSinceEpoch(item['made']));
         if (clockType == 'CLOCK_OUT') {
-          clockTimes[1] = clockTime; // 保存下班时间
+          clockTimes[1] = clockTime;
         } else if (clockType == 'CLOCK_IN') {
-          clockTimes[0] = clockTime; // 保存上班时间
+          clockTimes[0] = clockTime;
         }
       }
 
-      for (var clockType in ['CLOCK_OUT', 'LUNCH_AFTER', 'LUNCH_BEFORE', 'CLOCK_IN']) {
+      for (var clockType in [
+        'CLOCK_OUT',
+        'LUNCH_AFTER',
+        'LUNCH_BEFORE',
+        'CLOCK_IN'
+      ]) {
         for (var item in data) {
           final clockTypeItem = item['clockType'];
-          final clockTime = DateFormat('h:mm a').format(DateTime.fromMillisecondsSinceEpoch(item['made']));
+          final clockTime = DateFormat('h:mm a')
+              .format(DateTime.fromMillisecondsSinceEpoch(item['made']));
           if (clockTypeItem == clockType) {
             switch (clockType) {
               case 'CLOCK_OUT':
@@ -364,63 +381,57 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
         }
       }
 
-      // 按 clockType 分组并获取第一张图片
+      // 获取图片并存储到对应的打卡类型列表中
       for (var item in data) {
         final clockType = item['clockType'];
-        final reference1 = item['reference'];
+        final reference1 = item['photo'];
 
-        // 获取图片
-        final response2 = await BaseRequest().toGet('/staff/attendance/$reference1/photo');
+        try {
+          // 使用 http 包直接发送请求
+          var baseUrl = PublicKeys.baseUrl;
+          final response2 = await http.get(
+            Uri.parse('$baseUrl/misc/extern/asset/${reference1}'),
+            headers: {
+              'Accept': 'application/octet-stream',
+            },
+          );
 
-        if (response2 != null && response2.data is List) {
-          for (var data in response2.data) {
-            if (data is Map<String, dynamic> && data.containsKey('photo') && data['photo'] is String && data['photo'].isNotEmpty) {
-              try {
-                // 使用 http 包直接发送请求
-                var baseUrl = PublicKeys.baseUrl; // 替换为实际的基地址
-                final response = await http.get(
-                  Uri.parse('$baseUrl/misc/extern/asset/${item['photo']}'),
-                  headers: {
-                    'Accept': 'application/octet-stream',
-                  },
-                );
-
-                if (response.statusCode == 200) {
-                  // 将二进制数据追加到对应类型的列表中
-                  switch (clockType) {
-                    case 'CLOCK_IN':
-                      clockPhotos[0].add(response.bodyBytes);
-                      break;
-                    case 'LUNCH_BEFORE':
-                      clockPhotos[1].add(response.bodyBytes);
-                      break;
-                    case 'LUNCH_AFTER':
-                      clockPhotos[2].add(response.bodyBytes);
-                      break;
-                    case 'CLOCK_OUT':
-                      clockPhotos[3].add(response.bodyBytes);
-                      break;
-                  }
-                  print(clockPhotos);
-                  debugPrint('Successfully retrieved photo data with length: ${response.bodyBytes.length}');
-                } else {
-                  debugPrint('Failed to fetch photo with status: ${response.statusCode}');
-                }
-              } catch (e) {
-                debugPrint('Failed to fetch photo: $e');
+          if (response2.statusCode == 200) {
+            // 直接使用二进制数据
+            if (response2 != null && response2.statusCode == 200) {
+              switch (clockType) {
+                case 'CLOCK_IN':
+                  clockPhotos[0].add(response2.bodyBytes);
+                  break;
+                case 'LUNCH_BEFORE':
+                  clockPhotos[1].add(response2.bodyBytes);
+                  break;
+                case 'LUNCH_AFTER':
+                  clockPhotos[2].add(response2.bodyBytes);
+                  break;
+                case 'CLOCK_OUT':
+                  clockPhotos[3].add(response2.bodyBytes);
+                  break;
               }
             }
+          } else {
+            debugPrint(
+                'Failed to fetch photo with status: ${response.statusCode}');
           }
-        } else {
-          debugPrint('Response data is not a list or is null.');
+        } catch (e) {
+          debugPrint('Failed to fetch product photo: $e');
         }
       }
 
       if (mounted) {
         setState(() {
           clockList = [
-            ClockInItem(label: "上班 ${_convertTimeFormat(dutyTimeFrom)}", isComplete: clockTimes[0] != ''),
-            ClockInItem(label: "下班 ${_convertTimeFormat(dutyTimeTil)}", isComplete: clockTimes[1] != ''),
+            ClockInItem(
+                label: "上班 ${_convertTimeFormat(dutyTimeFrom)}",
+                isComplete: clockTimes[0] != ''),
+            ClockInItem(
+                label: "下班 ${_convertTimeFormat(dutyTimeTil)}",
+                isComplete: clockTimes[1] != ''),
           ];
         });
       }
@@ -532,22 +543,22 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
           decoration: const BoxDecoration(shape: BoxShape.circle),
           child: avatar != null
               ? Image.memory(
-            avatar!,
-            width: 60.w,
-            height: 60.w,
-            errorBuilder: (context, error, stackTrace) {
-              return Image.asset(
-                Assets.images404,
-                width: 60.w,
-                height: 60.w,
-              ); // 如果加载失败，显示默认图片
-            },
-          )
+                  avatar!,
+                  width: 60.w,
+                  height: 60.w,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Image.asset(
+                      Assets.images404,
+                      width: 60.w,
+                      height: 60.w,
+                    ); // 如果加载失败，显示默认图片
+                  },
+                )
               : Image.asset(
-            Assets.images404,
-            width: 60.w,
-            height: 60.w,
-          ), // 当 avatar 为空时显示默认图片
+                  Assets.images404,
+                  width: 60.w,
+                  height: 60.w,
+                ), // 当 avatar 为空时显示默认图片
         ),
         title: Text(
           "$userName",
@@ -560,7 +571,6 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
       ),
     );
   }
-
 
   Widget buildContent() {
     return Container(
@@ -771,170 +781,53 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
 
   Widget buildClockRecord() {
     return Container(
-      margin: EdgeInsets.only(top: 18.0, bottom: 20.0), // 添加顶部和底部边距
+      margin: EdgeInsets.only(top: 18.0, bottom: 20.0),
       padding: EdgeInsets.only(left: 16.0, right: 16.0),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center, // 水平居中
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center, // 垂直居中
-              children: [
-                Text('上班打卡', textAlign: TextAlign.center), // 文字居中
-                SizedBox(height: 8.0), // 添加一些垂直间距
-                clockPhotos[0].isNotEmpty
-                    ? Image.memory(
-                        clockPhotos[0][0],
-                        width: 60.w,
-                        height: 60.w,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Image.asset(
-                            Assets.images404,
-                            width: 60.w,
-                            height: 60.w,
-                          ); // 如果加载失败，显示默认图片
-                        },
-                      )
-                    : Image.asset(
-                        Assets.images404,
-                        width: 60.w,
-                        height: 60.w,
-                      ),
-                GestureDetector(
-                  onTap: () => addPhotos(),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center, // 水平居中
-                    children: [
-                      Text("附加相片",
-                          style: TextStyle(color: Colors.black)), // 设置按钮文字颜色
-                      Icon(Icons.add_circle_sharp,
-                          color: Colors.grey, size: 20), // 调整图标大小
-                    ],
+          for (int i = 0; i < 4; i++)
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    ['上班打卡', '饭前打卡', '饭后打卡', '下班打卡'][i],
+                    textAlign: TextAlign.center,
                   ),
-                )
-              ],
+                  SizedBox(height: 8.0),
+                  clockPhotos[i].isNotEmpty
+                      ? Image.memory(
+                          clockPhotos[i][0],
+                          width: 60.w,
+                          height: 60.w,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Image.asset(
+                              Assets.images404,
+                              width: 60.w,
+                              height: 60.w,
+                            );
+                          },
+                        )
+                      : Image.asset(
+                          Assets.images404,
+                          width: 60.w,
+                          height: 60.w,
+                        ),
+                  GestureDetector(
+                    onTap: () => addPhotos(),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text("附加相片", style: TextStyle(color: Colors.black)),
+                        Icon(Icons.add_circle_sharp,
+                            color: Colors.grey, size: 20),
+                      ],
+                    ),
+                  )
+                ],
+              ),
             ),
-          ),
-          SizedBox(width: 8.0), // 添加水平间距
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center, // 垂直居中
-              children: [
-                Text('饭前打卡', textAlign: TextAlign.center), // 文字居中
-                SizedBox(height: 8.0), // 添加一些垂直间距
-                clockPhotos[1].isNotEmpty
-                    ? Image.memory(
-                        clockPhotos[1][0],
-                        width: 60.w,
-                        height: 60.w,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Image.asset(
-                            Assets.images404,
-                            width: 60.w,
-                            height: 60.w,
-                          ); // 如果加载失败，显示默认图片
-                        },
-                      )
-                    : Image.asset(
-                        Assets.images404,
-                        width: 60.w,
-                        height: 60.w,
-                      ),
-                GestureDetector(
-                  onTap: () => addPhotos(),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center, // 水平居中
-                    children: [
-                      Text("附加相片",
-                          style: TextStyle(color: Colors.black)), // 设置按钮文字颜色
-                      Icon(Icons.add_circle_sharp,
-                          color: Colors.grey, size: 20), // 调整图标大小
-                    ],
-                  ),
-                )
-              ],
-            ),
-          ),
-          SizedBox(width: 8.0), // 添加水平间距
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center, // 垂直居中
-              children: [
-                Text('饭后打卡', textAlign: TextAlign.center), // 文字居中
-                SizedBox(height: 8.0), // 添加一些垂直间距
-                clockPhotos[2].isNotEmpty
-                    ? Image.memory(
-                        clockPhotos[2][0],
-                        width: 60.w,
-                        height: 60.w,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Image.asset(
-                            Assets.images404,
-                            width: 60.w,
-                            height: 60.w,
-                          ); // 如果加载失败，显示默认图片
-                        },
-                      )
-                    : Image.asset(
-                        Assets.images404,
-                        width: 60.w,
-                        height: 60.w,
-                      ),
-                GestureDetector(
-                  onTap: () => addPhotos(),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center, // 水平居中
-                    children: [
-                      Text("附加相片",
-                          style: TextStyle(color: Colors.black)), // 设置按钮文字颜色
-                      Icon(Icons.add_circle_sharp,
-                          color: Colors.grey, size: 20), // 调整图标大小
-                    ],
-                  ),
-                )
-              ],
-            ),
-          ),
-          SizedBox(width: 8.0), // 添加水平间距
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center, // 垂直居中
-              children: [
-                Text('下班打卡', textAlign: TextAlign.center), // 文字居中
-                SizedBox(height: 8.0), // 添加一些垂直间距
-                clockPhotos[3].isNotEmpty
-                    ? Image.memory(
-                        clockPhotos[3][0],
-                        width: 60.w,
-                        height: 60.w,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Image.asset(
-                            Assets.images404,
-                            width: 60.w,
-                            height: 60.w,
-                          ); // 如果加载失败，显示默认图片
-                        },
-                      )
-                    : Image.asset(
-                        Assets.images404,
-                        width: 60.w,
-                        height: 60.w,
-                      ),
-                GestureDetector(
-                  onTap: () => addPhotos(),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center, // 水平居中
-                    children: [
-                      Text("附加相片",
-                          style: TextStyle(color: Colors.black)), // 设置按钮文字颜色
-                      Icon(Icons.add_circle_sharp,
-                          color: Colors.grey, size: 20), // 调整图标大小
-                    ],
-                  ),
-                )
-              ],
-            ),
-          ),
         ],
       ),
     );

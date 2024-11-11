@@ -10,18 +10,12 @@ import 'package:tsm/views/sales_product/product_catalog_view.dart';
 import 'package:tsm/views/sales_product/sales_product_list_view.dart';
 import 'package:tsm/views/sales_product/upload_goods_view.dart';
 import 'package:tsm/views/sign_login/my_page_view.dart';
-import 'package:tsm/views/statistics/gift_inventory_view.dart';
-import 'package:tsm/views/statistics/product_take_stock_view.dart';
-import 'package:tsm/views/statistics/statistics_view.dart';
 import 'package:tsm/views/statistics/take_stock_view.dart';
-import 'package:tsm/views/statistics/taste_check_view.dart';
 import 'package:http/http.dart' as http;
 import '../common/public_keys.dart';
 import '../model/product.dart';
 import '../utils/http/base_request.dart';
 import '../widgets/bottom_navigation_bar.dart';
-import 'clock_in/clock_record_view.dart';
-import 'clock_in/photos_clock_in_view.dart';
 
 class HomeView extends StatefulWidget {
   static const String routeName = "HomeView";
@@ -188,14 +182,16 @@ class _HomeViewState extends State<HomeView> {
         // 组合 reference 列表并进行第二次请求
         for (String photoReference in referenceList) {
           print("发起请求");
-          final response2 = await BaseRequest().toGet('/misc/extern/asset/$photoReference');
+          final response2 =
+              await BaseRequest().toGet('/misc/extern/asset/$photoReference');
 
           if (response2 != null && response2.data is Uint8List) {
             setState(() {
               swiperList.add(response2.data); // 将图片数据流添加到 swiperList 中
             });
           } else {
-            final defaultImage = await _loadDefaultImage('assets/images/404.jpg');
+            final defaultImage =
+                await _loadDefaultImage('assets/images/404.jpg');
             setState(() {
               swiperList.add(defaultImage);
             });
@@ -364,34 +360,35 @@ class _HomeViewState extends State<HomeView> {
                         // 根据类型判断并选择适合的加载方式
                         return imageData is Uint8List
                             ? Image.memory(
-                          imageData,
-                          fit: BoxFit.cover,
-                          width: double.infinity,
-                          height: 127.w,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Image.asset(
-                              'assets/images/404.jpg',
-                              fit: BoxFit.cover,
-                              width: double.infinity,
-                              height: 127.w,
-                            );
-                          },
-                        )
+                                imageData,
+                                fit: BoxFit.cover,
+                                width: double.infinity,
+                                height: 127.w,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Image.asset(
+                                    'assets/images/404.jpg',
+                                    fit: BoxFit.cover,
+                                    width: double.infinity,
+                                    height: 127.w,
+                                  );
+                                },
+                              )
                             : FadeInImage.assetNetwork(
-                          placeholder: 'assets/images/404.jpg',
-                          image: imageData,
-                          fit: BoxFit.cover,
-                          width: double.infinity,
-                          height: 127.w,
-                          imageErrorBuilder: (context, error, stackTrace) {
-                            return Image.asset(
-                              'assets/images/404.jpg',
-                              fit: BoxFit.cover,
-                              width: double.infinity,
-                              height: 127.w,
-                            );
-                          },
-                        );
+                                placeholder: 'assets/images/404.jpg',
+                                image: imageData,
+                                fit: BoxFit.cover,
+                                width: double.infinity,
+                                height: 127.w,
+                                imageErrorBuilder:
+                                    (context, error, stackTrace) {
+                                  return Image.asset(
+                                    'assets/images/404.jpg',
+                                    fit: BoxFit.cover,
+                                    width: double.infinity,
+                                    height: 127.w,
+                                  );
+                                },
+                              );
                       }).toList(),
                     ),
                   ),
@@ -443,7 +440,6 @@ class _HomeViewState extends State<HomeView> {
       ),
     );
   }
-
 
   Widget buildFunctionalAreaWidget() {
     return Container(

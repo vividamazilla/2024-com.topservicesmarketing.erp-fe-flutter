@@ -39,7 +39,9 @@ class _MyPageViewState extends State<MyPageView> {
   Future<void> fetchGetUser() async {
     final response = await BaseRequest().toGet('/staff');
 
-    if (response != null && response.statusCode == 200 && response.data != null) {
+    if (response != null &&
+        response.statusCode == 200 &&
+        response.data != null) {
       final Map<String, dynamic> data = response.data;
 
       try {
@@ -64,7 +66,7 @@ class _MyPageViewState extends State<MyPageView> {
         userName = data['name'] ?? '未知姓名';
         userIdentifier = data['identifier'] ?? '未知编号';
       });
-    }else{
+    } else {
       setState(() {
         userName = '获取失败';
         userIdentifier = '获取失败';

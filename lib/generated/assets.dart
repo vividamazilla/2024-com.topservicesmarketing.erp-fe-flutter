@@ -14,5 +14,4 @@ class Assets {
   static const String CampaignPhoto2 = 'assets/images/image_2.jpg';
   static const String CampaignPhoto3 = 'assets/images/image_3.jpg';
   static const String CampaignPhoto5 = 'assets/images/image_4.jpg';
-
 }
