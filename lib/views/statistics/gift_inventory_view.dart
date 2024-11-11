@@ -38,7 +38,6 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
       if (campaignJson != null) {
         campaign = jsonDecode(campaignJson) as Map<String, dynamic>;
         reference = campaign['reference']; // 这里是硬编码的参考，按需修改
-        //reference ="9d0a9c70-ffce-11ee-8873-acde48001122";
       } else {
         debugPrint('No campaignZone_data found in SharedPreferences.');
         return; // 如果没有找到数据，直接返回
@@ -124,6 +123,25 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
   }
 
   Future<void> submit() async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return WillPopScope(
+          onWillPop: () async => false,
+          child: AlertDialog(
+            content: Row(
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(width: 16),
+                Text('正在提交订单...'),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
     List<Map<String, dynamic>> productData = [];
 
     for (int i = 0; i < productList.length; i++) {
@@ -158,12 +176,44 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
     try {
       final response = await BaseRequest()
           .toPost('/campaign/zone/$reference/gifts', data: productData);
-
+      Navigator.of(context).pop();
       if (response != null && response.statusCode == 200) {
         // 提交成功后可以显示提示或者处理逻辑
-        debugPrint('提交成功: ${response.data}');
+        showDialog(
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              title: Text('通知'),
+              content: Text('赠品盘点清单上传成功！'),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: Text('确定'),
+                ),
+              ],
+            );
+          },
+        );
       } else {
-        debugPrint('提交失败: ${response?.data}');
+        showDialog(
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              title: Text('通知'),
+              content: Text('赠品盘点清单上传失败！'),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: Text('确定'),
+                ),
+              ],
+            );
+          },
+        );
       }
     } catch (e) {
       debugPrint('提交失败: $e');

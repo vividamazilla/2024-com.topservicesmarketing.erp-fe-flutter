@@ -262,7 +262,7 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
           context: context,
           builder: (context) {
             return AlertDialog(
-              title: Text('成功'),
+              title: Text('通知'),
               content: Text('商品盘点清单上传成功！'),
               actions: [
                 TextButton(

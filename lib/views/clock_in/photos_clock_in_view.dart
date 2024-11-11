@@ -61,7 +61,6 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
       return;
     }
 
-
     showDialog(
       context: context,
       barrierDismissible: false,

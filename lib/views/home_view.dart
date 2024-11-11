@@ -10,18 +10,12 @@ import 'package:tsm/views/sales_product/product_catalog_view.dart';
 import 'package:tsm/views/sales_product/sales_product_list_view.dart';
 import 'package:tsm/views/sales_product/upload_goods_view.dart';
 import 'package:tsm/views/sign_login/my_page_view.dart';
-import 'package:tsm/views/statistics/gift_inventory_view.dart';
-import 'package:tsm/views/statistics/product_take_stock_view.dart';
-import 'package:tsm/views/statistics/statistics_view.dart';
 import 'package:tsm/views/statistics/take_stock_view.dart';
-import 'package:tsm/views/statistics/taste_check_view.dart';
 import 'package:http/http.dart' as http;
 import '../common/public_keys.dart';
 import '../model/product.dart';
 import '../utils/http/base_request.dart';
 import '../widgets/bottom_navigation_bar.dart';
-import 'clock_in/clock_record_view.dart';
-import 'clock_in/photos_clock_in_view.dart';
 
 class HomeView extends StatefulWidget {
   static const String routeName = "HomeView";
@@ -183,10 +177,11 @@ class _HomeViewState extends State<HomeView> {
 
         // 从第一个请求中提取 reference 列表，并转换为 List<String>
         List<String> referenceList = (response1.data as List<dynamic>)
-            .map((item) => item['reference'] as String)
+            .map((item) => item['photo'] as String)
             .toList();
         // 组合 reference 列表并进行第二次请求
-        /*for (String photoReference in referenceList) {
+        for (String photoReference in referenceList) {
+          print("发起请求");
           final response2 =
               await BaseRequest().toGet('/misc/extern/asset/$photoReference');
 
@@ -195,15 +190,24 @@ class _HomeViewState extends State<HomeView> {
               swiperList.add(response2.data); // 将图片数据流添加到 swiperList 中
             });
           } else {
-            debugPrint('No valid data found for reference: $photoReference');
+            final defaultImage =
+                await _loadDefaultImage('assets/images/404.jpg');
+            setState(() {
+              swiperList.add(defaultImage);
+            });
           }
-        }*/
+        }
       } else {
         debugPrint('Response1 does not contain a valid list of photos.');
       }
     } catch (e) {
       debugPrint('Failed to fetch campaign photos: $e');
     }
+  }
+
+  Future<Uint8List> _loadDefaultImage(String imagePath) async {
+    final ByteData bytes = await DefaultAssetBundle.of(context).load(imagePath);
+    return bytes.buffer.asUint8List();
   }
 
   Future<void> fetchProducts() async {
@@ -352,16 +356,39 @@ class _HomeViewState extends State<HomeView> {
                       autoplay: true,
                       onIndexChanged: (i) =>
                           setState(() => currSwiperIndex = i),
-                      children: swiperList.map((url) {
-                        return FadeInImage.assetNetwork(
-                          placeholder: 'assets/images/404.jpg', // 占位图
-                          image: url,
-                          fit: BoxFit.cover,
-                          width: double.infinity,
-                          height: 127.w,
-                          imageErrorBuilder: (context, error, stackTrace) =>
-                              Icon(Icons.error),
-                        );
+                      children: swiperList.map((imageData) {
+                        // 根据类型判断并选择适合的加载方式
+                        return imageData is Uint8List
+                            ? Image.memory(
+                                imageData,
+                                fit: BoxFit.cover,
+                                width: double.infinity,
+                                height: 127.w,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Image.asset(
+                                    'assets/images/404.jpg',
+                                    fit: BoxFit.cover,
+                                    width: double.infinity,
+                                    height: 127.w,
+                                  );
+                                },
+                              )
+                            : FadeInImage.assetNetwork(
+                                placeholder: 'assets/images/404.jpg',
+                                image: imageData,
+                                fit: BoxFit.cover,
+                                width: double.infinity,
+                                height: 127.w,
+                                imageErrorBuilder:
+                                    (context, error, stackTrace) {
+                                  return Image.asset(
+                                    'assets/images/404.jpg',
+                                    fit: BoxFit.cover,
+                                    width: double.infinity,
+                                    height: 127.w,
+                                  );
+                                },
+                              );
                       }).toList(),
                     ),
                   ),
