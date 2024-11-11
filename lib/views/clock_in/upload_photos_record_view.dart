@@ -26,12 +26,13 @@ class _UploadPhotosRecordViewState extends State<UploadPhotosRecordView> {
     List<File?>.filled(9, null), // CLOCK_IN images
     List<File?>.filled(9, null), // LUNCH_BEFORE images
     List<File?>.filled(9, null), // LUNCH_AFTER images
-    List<File?>.filled(9, null)  // CLOCK_OUT images
+    List<File?>.filled(9, null) // CLOCK_OUT images
   ];
 
   List<int> currentIndices = [0, 0, 0, 0];
   List<List<Uint8List>> clockPhotos = [[], [], [], []];
-  List<List<String>> photosReferences = List.generate(4, (_) => []); // 保存 reference 的二维数组
+  List<List<String>> photosReferences =
+      List.generate(4, (_) => []); // 保存 reference 的二维数组
   List<String> ClockRecordReference = List.filled(4, ''); // 保存每个打卡记录的 reference
 
   @override
@@ -60,7 +61,12 @@ class _UploadPhotosRecordViewState extends State<UploadPhotosRecordView> {
         image.path,
         filename: "upload.jpg",
       ),
-      "clockType": ['CLOCK_IN', 'LUNCH_BEFORE', 'LUNCH_AFTER', 'CLOCK_OUT'][clockIndex],
+      "clockType": [
+        'CLOCK_IN',
+        'LUNCH_BEFORE',
+        'LUNCH_AFTER',
+        'CLOCK_OUT'
+      ][clockIndex],
     });
 
     // 上传图片请求
@@ -86,7 +92,8 @@ class _UploadPhotosRecordViewState extends State<UploadPhotosRecordView> {
           });
         }
       } else {
-        debugPrint('Failed to upload image with status code: ${uploadResponse?.statusCode}');
+        debugPrint(
+            'Failed to upload image with status code: ${uploadResponse?.statusCode}');
       }
     } catch (e) {
       debugPrint('Failed to upload image: $e');
@@ -113,10 +120,11 @@ class _UploadPhotosRecordViewState extends State<UploadPhotosRecordView> {
       },
     );*/
     // 获取选中日期的00:00和24:00的时间戳
-    int from_timestamp = DateTime(selectedDate.year, selectedDate.month, selectedDate.day)
-        .millisecondsSinceEpoch;
+    int from_timestamp =
+        DateTime(selectedDate.year, selectedDate.month, selectedDate.day)
+            .millisecondsSinceEpoch;
     int to_timestamp = DateTime(
-        selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59)
+            selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59)
         .millisecondsSinceEpoch;
 
     final response = await BaseRequest()
@@ -133,12 +141,18 @@ class _UploadPhotosRecordViewState extends State<UploadPhotosRecordView> {
         final reference1 = item['reference'];
 
         // 保存每个打卡类型的 reference
-        final clockIndex = ['CLOCK_IN', 'LUNCH_BEFORE', 'LUNCH_AFTER', 'CLOCK_OUT'].indexOf(clockType);
+        final clockIndex = [
+          'CLOCK_IN',
+          'LUNCH_BEFORE',
+          'LUNCH_AFTER',
+          'CLOCK_OUT'
+        ].indexOf(clockType);
         if (clockIndex != -1) {
           ClockRecordReference[clockIndex] = reference1;
         }
         // 获取图片
-        final response2 = await BaseRequest().toGet('/staff/attendance/$reference1/photo');
+        final response2 =
+            await BaseRequest().toGet('/staff/attendance/$reference1/photo');
 
         if (response2 != null && response2.data is List) {
           for (var data in response2.data) {
@@ -173,7 +187,8 @@ class _UploadPhotosRecordViewState extends State<UploadPhotosRecordView> {
                       break;
                   }
                   print(clockPhotos);
-                  debugPrint('Successfully retrieved photo data with length: ${response.bodyBytes.length}');
+                  debugPrint(
+                      'Successfully retrieved photo data with length: ${response.bodyBytes.length}');
                 } else {
                   debugPrint(
                       'Failed to fetch photo with status: ${response.statusCode}');
@@ -194,7 +209,6 @@ class _UploadPhotosRecordViewState extends State<UploadPhotosRecordView> {
           currentIndices[i] = clockPhotos[i].length;
         }
       });
-
     } else {
       setState(() {
         clockPhotos = [[], [], [], []];
@@ -213,14 +227,18 @@ class _UploadPhotosRecordViewState extends State<UploadPhotosRecordView> {
 
         if (references.isNotEmpty && clockReference.isNotEmpty) {
           // 构建请求体
-          final requestBody = references.map((reference) => {"photo": reference}).toList();
+          final requestBody =
+              references.map((reference) => {"photo": reference}).toList();
 
-          final response = await BaseRequest().toPut('/staff/attendance/$clockReference/photo', data: requestBody);
+          final response = await BaseRequest().toPut(
+              '/staff/attendance/$clockReference/photo',
+              data: requestBody);
 
           if (response != null && response.statusCode == 200) {
             debugPrint('Photos submitted successfully for clock type $i');
           } else {
-            debugPrint('Failed to submit photos for clock type $i with status code: ${response?.statusCode}');
+            debugPrint(
+                'Failed to submit photos for clock type $i with status code: ${response?.statusCode}');
           }
         }
       }
@@ -232,11 +250,15 @@ class _UploadPhotosRecordViewState extends State<UploadPhotosRecordView> {
   Widget buildUploadPicWidget(int clockIndex, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
-      decoration: BoxDecoration(color: const Color(0xffF7F7F7), borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(
+          color: const Color(0xffF7F7F7),
+          borderRadius: BorderRadius.circular(8)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+          Text(label,
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
           Container(
             margin: const EdgeInsets.only(top: 14),
             child: GridView.builder(
@@ -248,20 +270,27 @@ class _UploadPhotosRecordViewState extends State<UploadPhotosRecordView> {
                 mainAxisSpacing: 10,
                 childAspectRatio: 1.0,
               ),
-              itemCount: currentIndices[clockIndex] < 9 ? currentIndices[clockIndex] + 1 : 9,
+              itemCount: currentIndices[clockIndex] < 9
+                  ? currentIndices[clockIndex] + 1
+                  : 9,
               itemBuilder: (context, index) {
                 return GestureDetector(
-                  onTap: index == currentIndices[clockIndex] && currentIndices[clockIndex] < 9 ? () => pickImage(clockIndex) : null,
+                  onTap: index == currentIndices[clockIndex] &&
+                          currentIndices[clockIndex] < 9
+                      ? () => pickImage(clockIndex)
+                      : null,
                   child: Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: index < clockPhotos[clockIndex].length
-                        ? Image.memory(clockPhotos[clockIndex][index], fit: BoxFit.cover)
+                        ? Image.memory(clockPhotos[clockIndex][index],
+                            fit: BoxFit.cover)
                         : (images[clockIndex][index] == null
-                        ? const Icon(Icons.add, color: Colors.grey)
-                        : Image.file(images[clockIndex][index]!, fit: BoxFit.cover)),
+                            ? const Icon(Icons.add, color: Colors.grey)
+                            : Image.file(images[clockIndex][index]!,
+                                fit: BoxFit.cover)),
                   ),
                 );
               },
@@ -279,7 +308,8 @@ class _UploadPhotosRecordViewState extends State<UploadPhotosRecordView> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         centerTitle: true,
-        title: const Text("打卡记录附加", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+        title: const Text("打卡记录附加",
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
       ),
       body: SingleChildScrollView(
         child: Column(

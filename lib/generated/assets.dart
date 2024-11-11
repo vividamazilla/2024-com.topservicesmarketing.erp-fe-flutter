@@ -10,4 +10,9 @@ class Assets {
   static const String iconsTest = 'assets/icons/test.png';
   static const String images404 = 'assets/images/404.jpg';
   static const String imagesLogo = 'assets/images/logo.png';
+  static const String CampaignPhoto1 = 'assets/images/image_1.jpg';
+  static const String CampaignPhoto2 = 'assets/images/image_2.jpg';
+  static const String CampaignPhoto3 = 'assets/images/image_3.jpg';
+  static const String CampaignPhoto5 = 'assets/images/image_4.jpg';
+
 }

@@ -183,27 +183,35 @@ class _HomeViewState extends State<HomeView> {
 
         // 从第一个请求中提取 reference 列表，并转换为 List<String>
         List<String> referenceList = (response1.data as List<dynamic>)
-            .map((item) => item['reference'] as String)
+            .map((item) => item['photo'] as String)
             .toList();
         // 组合 reference 列表并进行第二次请求
-        /*for (String photoReference in referenceList) {
-          final response2 =
-              await BaseRequest().toGet('/misc/extern/asset/$photoReference');
+        for (String photoReference in referenceList) {
+          print("发起请求");
+          final response2 = await BaseRequest().toGet('/misc/extern/asset/$photoReference');
 
           if (response2 != null && response2.data is Uint8List) {
             setState(() {
               swiperList.add(response2.data); // 将图片数据流添加到 swiperList 中
             });
           } else {
-            debugPrint('No valid data found for reference: $photoReference');
+            final defaultImage = await _loadDefaultImage('assets/images/404.jpg');
+            setState(() {
+              swiperList.add(defaultImage);
+            });
           }
-        }*/
+        }
       } else {
         debugPrint('Response1 does not contain a valid list of photos.');
       }
     } catch (e) {
       debugPrint('Failed to fetch campaign photos: $e');
     }
+  }
+
+  Future<Uint8List> _loadDefaultImage(String imagePath) async {
+    final ByteData bytes = await DefaultAssetBundle.of(context).load(imagePath);
+    return bytes.buffer.asUint8List();
   }
 
   Future<void> fetchProducts() async {
@@ -352,15 +360,37 @@ class _HomeViewState extends State<HomeView> {
                       autoplay: true,
                       onIndexChanged: (i) =>
                           setState(() => currSwiperIndex = i),
-                      children: swiperList.map((url) {
-                        return FadeInImage.assetNetwork(
-                          placeholder: 'assets/images/404.jpg', // 占位图
-                          image: url,
+                      children: swiperList.map((imageData) {
+                        // 根据类型判断并选择适合的加载方式
+                        return imageData is Uint8List
+                            ? Image.memory(
+                          imageData,
                           fit: BoxFit.cover,
                           width: double.infinity,
                           height: 127.w,
-                          imageErrorBuilder: (context, error, stackTrace) =>
-                              Icon(Icons.error),
+                          errorBuilder: (context, error, stackTrace) {
+                            return Image.asset(
+                              'assets/images/404.jpg',
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                              height: 127.w,
+                            );
+                          },
+                        )
+                            : FadeInImage.assetNetwork(
+                          placeholder: 'assets/images/404.jpg',
+                          image: imageData,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          height: 127.w,
+                          imageErrorBuilder: (context, error, stackTrace) {
+                            return Image.asset(
+                              'assets/images/404.jpg',
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                              height: 127.w,
+                            );
+                          },
                         );
                       }).toList(),
                     ),
@@ -413,6 +443,7 @@ class _HomeViewState extends State<HomeView> {
       ),
     );
   }
+
 
   Widget buildFunctionalAreaWidget() {
     return Container(

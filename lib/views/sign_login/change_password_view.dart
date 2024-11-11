@@ -13,9 +13,11 @@ class ChangePasswordView extends StatefulWidget {
 }
 
 class _ChangePasswordViewState extends State<ChangePasswordView> {
-  final TextEditingController _currentPasswordController = TextEditingController();
+  final TextEditingController _currentPasswordController =
+      TextEditingController();
   final TextEditingController _newPasswordController = TextEditingController();
-  final TextEditingController _confirmNewPasswordController = TextEditingController();
+  final TextEditingController _confirmNewPasswordController =
+      TextEditingController();
 
   final _formKey = GlobalKey<FormState>();
 
@@ -33,7 +35,9 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
   Future<void> fetchGetUser() async {
     final response = await BaseRequest().toGet('/staff');
 
-    if (response != null && response.statusCode == 200 && response.data != null) {
+    if (response != null &&
+        response.statusCode == 200 &&
+        response.data != null) {
       final Map<String, dynamic> data = response.data;
       setState(() {
         _userData = {
@@ -43,18 +47,18 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
           "avatar": data['avatar'] ?? '',
           "client": data['client'] != null
               ? {
-            "active": data['client']['active'] ?? false,
-            "contact": data['client']['contact'] ?? '',
-            "contactEmail": data['client']['contactEmail'] ?? '',
-            "contactPerson": data['client']['contactPerson'] ?? '',
-            "id": data['client']['id'] ?? null,
-            "made": data['client']['made'] ?? null,
-            "name": data['client']['name'] ?? '',
-            "profile": data['client']['profile'] ?? '',
-            "purged": data['client']['purged'] ?? null,
-            "reference": data['client']['reference'] ?? '',
-            "revised": data['client']['revised'] ?? null
-          }
+                  "active": data['client']['active'] ?? false,
+                  "contact": data['client']['contact'] ?? '',
+                  "contactEmail": data['client']['contactEmail'] ?? '',
+                  "contactPerson": data['client']['contactPerson'] ?? '',
+                  "id": data['client']['id'] ?? null,
+                  "made": data['client']['made'] ?? null,
+                  "name": data['client']['name'] ?? '',
+                  "profile": data['client']['profile'] ?? '',
+                  "purged": data['client']['purged'] ?? null,
+                  "reference": data['client']['reference'] ?? '',
+                  "revised": data['client']['revised'] ?? null
+                }
               : null,
           "contact": data['contact'] ?? '',
           "email": data['email'] ?? '',
