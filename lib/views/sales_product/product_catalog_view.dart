@@ -112,7 +112,7 @@ class CustomDrawer extends StatelessWidget {
 }
 
 class _ProductCatalogViewState extends State<ProductCatalogView> {
-  List<String> categories = ['综合推荐', '全部库存', '供应商', '上新'];
+  List<List<String>> categories = [['综合推荐'], ['全部库存','库存充足','库存不足'], ['供应商'], ['上新','倒叙','顺序']];
   List<TypeCategories> typeCategories = [];
   List<Product> productList = []; // 商品列表
   List<Product> filteredProducts = [];
@@ -121,6 +121,8 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
   int selectedIndex = 0;
   int selectedIndex2 = 0;
   String selectedReferences = "";
+  bool isAscending = false;
+  List<int> selectedSubIndex = [0, 0, 0, 0];
 
   @override
   void initState() {
@@ -417,62 +419,13 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
   }
 
   Future<void> searchProduct(String query) async {
-    try {
-      // 根据是否有查询参数决定是否传递参数
-      final parameters = query.isNotEmpty ? {'keyword': query} : null;
-
-      // 调用toGet方法获取商品数据
-      final response =
-          await BaseRequest().toGet('/stock/products', parameters: parameters);
-
-      if (response != null && response.data is List) {
-        // 清空之前的产品列表以避免重复数据
-        filteredProducts.clear();
-
-        // 从API响应中解析产品列表
-        filteredProducts = (response.data as List)
-            .map((item) => Product.fromJson(item)) // 确保你实现了 fromJson 方法
-            .toList();
-
-        // 为每个产品创建一个对应的 TextEditingController
-        for (var product in filteredProducts) {
-          controllers[product.reference] = TextEditingController();
-        }
-        for (var product in filteredProducts) {
-          if (product.photo != null && product.photo!.isNotEmpty) {
-            try {
-              // 使用 http 包直接发送请求
-              var baseUrl = PublicKeys.baseUrl;
-              final response = await http.get(
-                Uri.parse('$baseUrl/misc/extern/asset/${product.photo}'),
-                headers: {
-                  'Accept': 'application/octet-stream',
-                },
-              );
-
-              if (response.statusCode == 200) {
-                // 直接使用二进制数据
-                product.photoData = response.bodyBytes;
-                debugPrint(
-                    'Successfully retrieved photo data with length: ${product.photoData!.length}');
-              } else {
-                debugPrint(
-                    'Failed to fetch photo with status: ${response.statusCode}');
-              }
-            } catch (e) {
-              debugPrint('Failed to fetch product photo: $e');
-            }
-          }
-        }
-
-        // 更新UI状态
-        setState(() {}); // 更新UI以反映新的产品列表
-      } else {
-        debugPrint('Unexpected response structure: ${response?.data}');
-      }
-    } catch (e) {
-      debugPrint('Failed to fetch products: $e');
+    if (query != null && query.isNotEmpty) {
+      filteredProducts = productList.where((product) {
+        return product.name.toLowerCase().contains(query.toLowerCase());
+      }).toList();
     }
+    // 更新 UI 状态
+    setState(() {});
   }
 
   @override
@@ -732,54 +685,92 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                   searchProduct(value); // 当文本改变时调用searchProduct方法
                 },
               )),
-          // 横向分类列表
           Container(
             height: 40, // 调整高度
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: categories.length,
-              itemBuilder: (context, index) {
-                return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5), // 缩小边距
-                  child: ElevatedButton(
-                    onPressed: () {
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly, // 均匀分布
+              children: List.generate(categories.length, (index) {
+                return Expanded(
+                  child: DropdownButton<int>(
+                    value: selectedSubIndex[index],
+                    onChanged: (value) {
                       setState(() {
+                        selectedSubIndex[index] = value!;
                         selectedIndex = index; // 更新选中的按钮索引
+                        if (index == 3) { // 按时间排序
+                          if (selectedSubIndex[index] == 1) {
+                            filteredProducts.sort((a, b) => b.made.compareTo(a.made));
+                            print("倒叙");
+                            isAscending = false;
+                          } else if (selectedSubIndex[index] == 2) {
+                            filteredProducts.sort((a, b) => a.made.compareTo(b.made));
+                            print("顺序");
+                            isAscending = true;
+                          }
+                        } else {
+                          // 根据类别筛选产品
+                          filteredProducts = productList.where((product) {
+                            if (index == 0) {
+                              return true; // 综合推荐
+                            } else if (index == 1) {
+                              switch (selectedSubIndex[index]) {
+                                case 1:
+                                  return product.stockQuantity > 50; // 库存充足
+                                case 2:
+                                  return product.stockQuantity == 0; // 库存不足
+                                default:
+                                  return true; // 全部库存
+                              }
+                            } else if (index == 2) {
+                              return true; // 供应商
+                            }
+                            return false;
+                          }).toList();
+                          isAscending = true; // 重置排序方向
+                        }
                       });
                     },
-                    style: ElevatedButton.styleFrom(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 0), // 控制按钮内部边距
-                      backgroundColor: Colors.transparent, // 去掉背景色
-                      shadowColor: Colors.transparent, // 去掉阴影
-                      elevation: 0, // 去掉按钮的浮动效果
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min, // 调整行大小以适应内容
-                      children: [
-                        Text(
-                          categories[index],
-                          style: TextStyle(
-                            color: selectedIndex == index
-                                ? Colors.black
-                                : Colors.grey, // 选中的文字变黑色，未选中的为灰色
+                    items: categories[index].map<DropdownMenuItem<int>>((String value) {
+                      return DropdownMenuItem<int>(
+                        value: categories[index].indexOf(value),
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 4.0), // 调整文字和图标的间距
+                          child: Container(
+                            alignment: AlignmentDirectional.center, // 文字居中
+                            child: Text(
+                              value,
+                              style: TextStyle(
+                                color: selectedIndex == index
+                                    ? Colors.black
+                                    : Colors.grey, // 选中的文字变黑色，未选中的为灰色
+                              ),
+                            ),
                           ),
                         ),
-                        const SizedBox(width: 5), // 添加间距
-                        Icon(
-                          Icons.arrow_drop_down, // 向下箭头图标
-                          color: selectedIndex == index
-                              ? Colors.black
-                              : Colors.grey, // 选中的箭头变黑色，未选中的为灰色
-                          size: 16, // 图标大小
-                        ),
-                      ],
+                      );
+                    }).toList(),
+
+                    icon: Icon(
+                      index == 3 ? (isAscending ? Icons.arrow_upward : Icons.arrow_downward)
+                          : Icons.keyboard_arrow_down,
+                      color: selectedIndex == index
+                          ? Colors.black
+                          : Colors.grey, // 选中的箭头变黑色，未选中的为灰色
+                      size: 16, // 图标大小
+                    ),
+                    dropdownColor: Colors.white, // 下拉菜单背景色
+                    underline: Container(), // 去掉下划线
+                    style: TextStyle(
+                      color: selectedIndex == index
+                          ? Colors.black
+                          : Colors.grey, // 选中的文字变黑色，未选中的为灰色
                     ),
                   ),
                 );
-              },
+              }),
             ),
-          ), // 分类和商品列表的布局
+          ),
+
           Expanded(
             child: Row(
               children: [

@@ -161,32 +161,38 @@ class _SignLoginViewState extends State<SignLoginView> {
           final response = await BaseRequest().toGet('/staff/roster');
           debugPrint('Roster Response: ${response?.data}');
 
-          Map<String, dynamic>? responseData =
-              response?.data as Map<String, dynamic>?;
+          Map<String, dynamic>? responseData = response?.data as Map<String, dynamic>?;
           if (responseData != null && responseData.containsKey('campaign')) {
             await saveCampaignData(responseData, prefs); // 封装存储逻辑
             debugPrint('Saved campaign data: ${responseData['campaign']}');
           } else {
             debugPrint('Response does not contain campaign');
           }
+
+          Navigator.of(context).pop();
+          Navigator.pushNamed(context, HomeView.routeName);
         } catch (e) {
           if (e is DioError) {
             debugPrint('Roster Request failed: ${e.message}');
+            ToastUtil.showBottomToast("获取排班信息失败，请重试");
           } else {
             debugPrint('Unexpected error: $e');
+            ToastUtil.showBottomToast("发生未知错误，请重试");
           }
         }
-
-        Navigator.of(context).pop();
-        Navigator.pushNamed(context, HomeView.routeName);
       } else {
         // 登录失败，显示错误信息
-        // ToastUtil.showBottomToast("登录失败，请检查用户名和密码");
+        debugPrint('Login failed, res is null');
+        ToastUtil.showBottomToast("登录失败，请检查用户名和密码");
       }
     } else {
       // 输入为空，显示提示信息
-      // ToastUtil.showBottomToast("请输入用户名和密码");
+      debugPrint('Input fields are empty');
+      ToastUtil.showBottomToast("请输入用户名和密码");
     }
+
+    setState(() {
+    });
   }
 
   Future<void> saveCampaignData(

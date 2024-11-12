@@ -10,6 +10,7 @@ import 'package:tsm/views/sales_product/product_catalog_view.dart';
 import 'package:tsm/views/sales_product/sales_product_list_view.dart';
 import 'package:tsm/views/sales_product/upload_goods_view.dart';
 import 'package:tsm/views/sign_login/my_page_view.dart';
+import 'package:tsm/views/statistics/statistics_view.dart';
 import 'package:tsm/views/statistics/take_stock_view.dart';
 import 'package:http/http.dart' as http;
 import '../common/public_keys.dart';
@@ -299,7 +300,7 @@ class _HomeViewState extends State<HomeView> {
             ),
           ),
           ProductCatalogView(),
-          ProductCatalogView(),
+          MyPageView(),
           MyPageView(),
           // 根据你的实际需求添加更多页面
         ],

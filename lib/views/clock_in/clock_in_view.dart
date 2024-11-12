@@ -67,6 +67,7 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
     [], // LUNCH_AFTER
     [] // CLOCK_OUT
   ];
+  List<int> clockRecordStatus =[0,0,0,0];
 
   @override
   void initState() {
@@ -319,8 +320,7 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
             selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59)
         .millisecondsSinceEpoch;
 
-    final response = await BaseRequest()
-        .toGet('/staff/attendance/from/$from_timestamp/to/$to_timestamp');
+    final response = await BaseRequest().toGet('/staff/attendance/from/$from_timestamp/to/$to_timestamp');
 
     if (response != null &&
         response.statusCode == 200 &&
@@ -356,19 +356,23 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
               case 'CLOCK_OUT':
                 clockTimes[1] = clockTime; // 保存下班时间
                 clockTypeForPhoto = 'CLOCK_OUT';
+                clockRecordStatus[3]=1;
                 clockWord = "无需打卡";
                 break;
               case 'LUNCH_AFTER':
                 clockTypeForPhoto = 'CLOCK_OUT';
+                clockRecordStatus[2]=1;
                 clockWord = "下班打卡";
                 break;
               case 'LUNCH_BEFORE':
                 clockTypeForPhoto = 'LUNCH_AFTER';
+                clockRecordStatus[1]=1;
                 clockWord = "饭后打卡";
                 break;
               case 'CLOCK_IN':
                 clockTimes[0] = clockTime; // 保存上班时间
                 clockTypeForPhoto = 'LUNCH_BEFORE';
+                clockRecordStatus[0]=1;
                 clockWord = "饭前打卡";
                 break;
             }
@@ -380,7 +384,6 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
           break;
         }
       }
-
       // 获取图片并存储到对应的打卡类型列表中
       for (var item in data) {
         final clockType = item['clockType'];
@@ -537,27 +540,27 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
       padding: EdgeInsets.only(bottom: 10.w),
       child: ListTile(
         leading: Container(
-          height: 50.w,
-          width: 50.w,
+          height: 60.w,
+          width: 60.w,
           clipBehavior: Clip.antiAlias,
           decoration: const BoxDecoration(shape: BoxShape.circle),
           child: avatar != null
               ? Image.memory(
                   avatar!,
-                  width: 60.w,
-                  height: 60.w,
+                  width: 50.w,
+                  height: 50.w,
                   errorBuilder: (context, error, stackTrace) {
                     return Image.asset(
                       Assets.images404,
-                      width: 60.w,
-                      height: 60.w,
+                      width: 50.w,
+                      height: 50.w,
                     ); // 如果加载失败，显示默认图片
                   },
                 )
               : Image.asset(
                   Assets.images404,
-                  width: 60.w,
-                  height: 60.w,
+                  width: 50.w,
+                  height: 50.w,
                 ), // 当 avatar 为空时显示默认图片
         ),
         title: Text(
@@ -788,7 +791,8 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
         children: [
           for (int i = 0; i < 4; i++)
             Expanded(
-              child: Column(
+              child: clockRecordStatus[i] == 1
+                  ?Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
@@ -825,8 +829,8 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
                       ],
                     ),
                   )
-                ],
-              ),
+                ]
+              ): Container(),
             ),
         ],
       ),

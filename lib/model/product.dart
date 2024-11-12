@@ -10,6 +10,7 @@ class Product {
   final String stockStatus;
   final int stockQuantity;
   final TypeCategories productType;
+  final int made;
   Uint8List? photoData;
 
   Product({
@@ -20,6 +21,7 @@ class Product {
     required this.stockStatus,
     required this.stockQuantity,
     required this.productType,
+    required this.made,
     this.photoData,
   });
 
@@ -31,6 +33,7 @@ class Product {
       price: (json['price'] as num).toDouble(), // 确保 price 为 double
       stockStatus: json['stockStatus'] as String,
       stockQuantity: (json['stockQuantity'] as int?) ?? 0,
+      made: (json['made'] as int?) ?? 0,
       productType: TypeCategories.fromJson(json['productType']),
     );
   }
