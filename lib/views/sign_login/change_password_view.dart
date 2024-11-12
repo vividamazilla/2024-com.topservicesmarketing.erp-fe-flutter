@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../../utils/http/base_request.dart';
+import '../../utils/toast_util.dart';
 
 class ChangePasswordView extends StatefulWidget {
   static const String routeName = "ChangePasswordView";
@@ -76,8 +77,9 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
         };
       });
     } else {
+      ToastUtil.showBottomToast("系统错误");
       setState(() {
-        _errorMessage = '获取用户信息失败，请稍后再试。';
+        _errorMessage = '穫取用户信息失敗，請稍後再試。';
       });
     }
   }
@@ -102,14 +104,15 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
       if (response != null && response.statusCode == 200) {
         // 密码更改成功
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('密码更改成功！')),
+          SnackBar(content: Text('密碼更改成功！')),
         );
         Navigator.pop(context); // 返回上一页
       } else {
+        ToastUtil.showBottomToast("系统错误");
         // 密码更改失败
         setState(() {
           _isSubmitting = false;
-          _errorMessage = '密码更改失败，请稍后再试。';
+          _errorMessage = '密碼更改失敗，請稍後再試。';
         });
       }
     }
@@ -120,7 +123,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          '修改密码',
+          '修改密碼',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
         ),
       ),
@@ -148,16 +151,16 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                       controller: _newPasswordController,
                       obscureText: true,
                       decoration: InputDecoration(
-                        labelText: '新密码',
+                        labelText: '新密碼',
                         border: OutlineInputBorder(),
                         prefixIcon: Icon(Icons.lock),
                       ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return '请输入新密码';
+                          return '請輸入新密碼';
                         }
                         if (value.length < 6) {
-                          return '密码至少需要6个字符';
+                          return '密碼至少需要6個字符';
                         }
                         return null;
                       },
@@ -167,16 +170,16 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                       controller: _confirmNewPasswordController,
                       obscureText: true,
                       decoration: InputDecoration(
-                        labelText: '确认新密码',
+                        labelText: '確認新密碼',
                         border: OutlineInputBorder(),
                         prefixIcon: Icon(Icons.lock),
                       ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return '请确认新密码';
+                          return '請確認新密碼';
                         }
                         if (value != _newPasswordController.text) {
-                          return '两次输入的密码不一致';
+                          return '兩次輸入的密碼不一緻';
                         }
                         return null;
                       },

@@ -5,6 +5,8 @@ import '../../model/gift.dart';
 import '../../utils/http/base_request.dart';
 import 'package:http/http.dart' as http;
 
+import '../../utils/toast_util.dart';
+
 class GiftInventoryView extends StatefulWidget {
   static const String routeName = "GiftInventoryView";
 
@@ -50,7 +52,7 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
     try {
       final response = await BaseRequest().toGet('/campaign/$reference/gifts');
 
-      if (response != null && response.data is List) {
+      if (response != null && response.data is List && response.statusCode == 200) {
         var dataList = response.data as List;
         productList.clear(); // 清空之前的产品列表以避免重复数据
 
@@ -100,11 +102,14 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
 
         setState(() {});
       } else {
+        ToastUtil.showBottomToast("系统错误");
         debugPrint('Unexpected response structure: ${response?.data}');
       }
     } catch (e) {
       debugPrint('Failed to fetch products: $e');
     }
+
+
   }
 
   @override
@@ -134,7 +139,7 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
               children: [
                 CircularProgressIndicator(),
                 SizedBox(width: 16),
-                Text('正在提交订单...'),
+                Text('正在提交訂單...'),
               ],
             ),
           ),
@@ -184,13 +189,13 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
           builder: (context) {
             return AlertDialog(
               title: Text('通知'),
-              content: Text('赠品盘点清单上传成功！'),
+              content: Text('贈品盤點清單上傳成功！'),
               actions: [
                 TextButton(
                   onPressed: () {
                     Navigator.of(context).pop();
                   },
-                  child: Text('确定'),
+                  child: Text('確定'),
                 ),
               ],
             );
@@ -202,13 +207,13 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
           builder: (context) {
             return AlertDialog(
               title: Text('通知'),
-              content: Text('赠品盘点清单上传失败！'),
+              content: Text('贈品盤點清單上傳失敗！'),
               actions: [
                 TextButton(
                   onPressed: () {
                     Navigator.of(context).pop();
                   },
-                  child: Text('确定'),
+                  child: Text('確定'),
                 ),
               ],
             );
@@ -379,7 +384,7 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
                                           ScaffoldMessenger.of(context)
                                               .showSnackBar(
                                             SnackBar(
-                                                content: Text('输入的数量超过库存数量')),
+                                                content: Text('輸入的數量超過庫存數量')),
                                           );
                                           setState(() {
                                             countControllers[index]

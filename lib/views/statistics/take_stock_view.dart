@@ -7,6 +7,7 @@ import 'package:tsm/views/statistics/product_take_stock_view.dart';
 import 'package:tsm/views/statistics/taste_check_view.dart';
 
 import '../../utils/http/base_request.dart';
+import '../../utils/toast_util.dart';
 
 class TakeStockView extends StatefulWidget {
   static const String routeName = "TakeStockView";
@@ -52,8 +53,9 @@ class _TakeStockViewState extends State<TakeStockView> {
         salesman = data['name'] ?? '未知姓名';
       });
     } else {
+      ToastUtil.showBottomToast("系统错误");
       setState(() {
-        salesman = '获取失败';
+        salesman = '穫取失敗';
       });
     }
   }
@@ -72,7 +74,7 @@ class _TakeStockViewState extends State<TakeStockView> {
           : null;
 
       // 从解析后的对象中提取数据
-      address = campaign?['name'] ?? "默认地址1"; // 提取 campaign 的 name
+      address = campaign?['name'] ?? "默認地址1"; // 提取 campaign 的 name
     });
   }
 

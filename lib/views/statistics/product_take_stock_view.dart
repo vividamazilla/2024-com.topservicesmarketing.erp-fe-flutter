@@ -7,6 +7,8 @@ import '../../model/product.dart';
 import '../../utils/http/base_request.dart';
 import 'package:http/http.dart' as http;
 
+import '../../utils/toast_util.dart';
+
 class ProductTakeStockView extends StatefulWidget {
   static const String routeName = "ProductTakeStockView";
 
@@ -23,6 +25,7 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
   List<TextEditingController> priceControllers = [];
   String saleTotal = '\$0.00';
   String reference = ''; // 参考商品唯一标识
+  List<Product> giftList = [];
 
   @override
   void initState() {
@@ -51,14 +54,38 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
     }
 
     try {
-      final response =
-          await BaseRequest().toGet('/campaign/$reference/products');
+      final response = await BaseRequest().toGet('/campaign/$reference/products');
 
-      if (response != null && response.data is List) {
+      if (response != null && response.data is List && response.statusCode == 200) {
         productList.clear();
         productList = (response.data as List)
             .map((item) => Product.fromJson(item))
             .toList();
+
+        try {
+          final response = await BaseRequest().toGet('/campaign/$reference/gifts');
+
+          if (response != null && response.data is List && response.statusCode == 200) {
+            var dataList = response.data as List;
+
+            // 将每个 item 转换为 Product 实例并保存
+            giftList = dataList.map((item) {
+              final giftData = item['gift'] ?? {};
+              return Product.fromJson(giftData);
+            }).toList();
+          } else {
+            ToastUtil.showBottomToast("系统错误");
+            debugPrint('Unexpected response structure: ${response?.data}');
+          }
+        } catch (e) {
+          debugPrint('Failed to fetch gifts: $e');
+        }
+
+        // 剔除 giftList 中的产品
+        productList = productList.where((product) {
+          return !giftList.any((gift) => gift.reference == product.reference);
+        }).toList();
+
         // 对每个产品的 photo 字段重新请求图片的数据流
         for (var product in productList) {
           if (product.photo != null && product.photo!.isNotEmpty) {
@@ -101,6 +128,7 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
           loadProductQuantities();
         });
       } else {
+        ToastUtil.showBottomToast("系统错误");
         debugPrint('Unexpected response structure: ${response?.data}');
       }
     } catch (e) {
@@ -216,7 +244,7 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
               children: [
                 CircularProgressIndicator(),
                 SizedBox(width: 16),
-                Text('正在提交订单...'),
+                Text('正在提交訂單...'),
               ],
             ),
           ),
@@ -263,13 +291,13 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
           builder: (context) {
             return AlertDialog(
               title: Text('通知'),
-              content: Text('商品盘点清单上传成功！'),
+              content: Text('商品盤點清單上傳成功！'),
               actions: [
                 TextButton(
                   onPressed: () {
                     Navigator.of(context).pop();
                   },
-                  child: Text('确定'),
+                  child: Text('確定'),
                 ),
               ],
             );
@@ -281,14 +309,14 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
           context: context,
           builder: (context) {
             return AlertDialog(
-              title: Text('成功'),
-              content: Text('商品盘点清单上传失败！'),
+              title: Text('通知'),
+              content: Text('商品盤點清單上傳失敗！'),
               actions: [
                 TextButton(
                   onPressed: () {
                     Navigator.of(context).pop();
                   },
-                  child: Text('确定'),
+                  child: Text('確定'),
                 ),
               ],
             );
@@ -301,14 +329,14 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
         context: context,
         builder: (context) {
           return AlertDialog(
-            title: Text('成功'),
-            content: Text('商品盘点清单上传失败！'),
+            title: Text('通知'),
+            content: Text('商品盤點清單上傳失敗！'),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text('确定'),
+                child: Text('確定'),
               ),
             ],
           );

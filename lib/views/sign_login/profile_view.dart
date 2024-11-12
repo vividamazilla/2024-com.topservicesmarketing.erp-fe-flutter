@@ -7,6 +7,7 @@ import 'package:tsm/tools.dart';
 import 'package:http/http.dart' as http;
 import '../../model/product.dart';
 import '../../utils/http/base_request.dart';
+import '../../utils/toast_util.dart';
 
 class ProfileView extends StatefulWidget {
   static const String routeName = "ProfileView";
@@ -57,7 +58,7 @@ class _ProfileViewState extends State<ProfileView> {
 
       setState(() {
         userName = data['name'] ?? '未知姓名';
-        userIdentifier = data['identifier'] ?? '未知编号';
+        userIdentifier = data['identifier'] ?? '未知編號';
         userEmail = data['email'] ?? '无';
         userContact = data['contact'] ?? '无';
         userEmployedSince = data['employedSince'] != null
@@ -71,14 +72,15 @@ class _ProfileViewState extends State<ProfileView> {
         userRevised = data['revised'] ?? 0;
       });
     } else {
+      ToastUtil.showBottomToast("系统错误");
       setState(() {
-        userName = '获取失败';
-        userIdentifier = '获取失败';
-        userEmail = '获取失败';
-        userContact = '获取失败';
-        userEmployedSince = '获取失败';
-        userLocale = '获取失败';
-        userAvatar = '获取失败';
+        userName = '穫取失敗';
+        userIdentifier = '穫取失敗';
+        userEmail = '穫取失敗';
+        userContact = '穫取失敗';
+        userEmployedSince = '穫取失敗';
+        userLocale = '穫取失敗';
+        userAvatar = '穫取失敗';
         userActivated = false;
         userActive = false;
         userMade = 0;
@@ -95,7 +97,7 @@ class _ProfileViewState extends State<ProfileView> {
       Map<String, dynamic>? campaign = campaignJson != null
           ? jsonDecode(campaignJson) as Map<String, dynamic>
           : null;
-      address = campaign?['name'] ?? "默认地址1";
+      address = campaign?['name'] ?? "默認地址1";
     });
   }
 
@@ -113,7 +115,7 @@ class _ProfileViewState extends State<ProfileView> {
         elevation: 0,
         centerTitle: true,
         title: Text(
-          '编辑个人资料',
+          '編輯個人資料',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
         ),
       ),
@@ -148,7 +150,7 @@ class _ProfileViewState extends State<ProfileView> {
                                   fontSize: 18, fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 8),
-                            Text('员工编号: $userIdentifier'),
+                            Text('員工編號: $userIdentifier'),
                           ],
                         ),
                       ],
@@ -164,35 +166,35 @@ class _ProfileViewState extends State<ProfileView> {
                     ListTile(
                       leading: Icon(Icons.person,
                           color: Theme.of(context).primaryColor),
-                      title: Text('销售员: $salesman',
+                      title: Text('銷售員: $salesman',
                           style: TextStyle(fontSize: 16)),
                     ),
                     Divider(),
                     ListTile(
                       leading: Icon(Icons.email,
                           color: Theme.of(context).primaryColor),
-                      title: Text('邮箱: $userEmail',
+                      title: Text('郵箱: $userEmail',
                           style: TextStyle(fontSize: 16)),
                     ),
                     Divider(),
                     ListTile(
                       leading: Icon(Icons.phone,
                           color: Theme.of(context).primaryColor),
-                      title: Text('联系方式: $userContact',
+                      title: Text('聯繫方式: $userContact',
                           style: TextStyle(fontSize: 16)),
                     ),
                     Divider(),
                     ListTile(
                       leading: Icon(Icons.calendar_today,
                           color: Theme.of(context).primaryColor),
-                      title: Text('入职日期: $userEmployedSince',
+                      title: Text('入職日期: $userEmployedSince',
                           style: TextStyle(fontSize: 16)),
                     ),
                     Divider(),
                     ListTile(
                       leading: Icon(Icons.language,
                           color: Theme.of(context).primaryColor),
-                      title: Text('地区: $userLocale',
+                      title: Text('地區: $userLocale',
                           style: TextStyle(fontSize: 16)),
                     ),
                     Divider(),
@@ -206,21 +208,21 @@ class _ProfileViewState extends State<ProfileView> {
                     ListTile(
                       leading: Icon(Icons.toggle_on,
                           color: Theme.of(context).primaryColor),
-                      title: Text('活跃: ${userActive ? '是' : '否'}',
+                      title: Text('活躍: ${userActive ? '是' : '否'}',
                           style: TextStyle(fontSize: 16)),
                     ),
                     Divider(),
                     ListTile(
                       leading: Icon(Icons.date_range,
                           color: Theme.of(context).primaryColor),
-                      title: Text('创建时间: ${formatDateTime(userMade)}',
+                      title: Text('創建時間: ${formatDateTime(userMade)}',
                           style: TextStyle(fontSize: 16)),
                     ),
                     Divider(),
                     ListTile(
                       leading: Icon(Icons.update,
                           color: Theme.of(context).primaryColor),
-                      title: Text('最后修改时间: ${formatDateTime(userRevised)}',
+                      title: Text('最後修改時間: ${formatDateTime(userRevised)}',
                           style: TextStyle(fontSize: 16)),
                     ),
                     Divider(),

@@ -318,7 +318,7 @@ class S {
   /// `送出數`
   String get Number_of_pieces2 {
     return Intl.message(
-      '送出數',
+      '送齣數',
       name: 'Number_of_pieces2',
       desc: '',
       args: [],

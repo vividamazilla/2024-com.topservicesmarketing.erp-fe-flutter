@@ -5,6 +5,7 @@ import 'package:tsm/views/sign_login/sign_login_view.dart';
 import '../../common/public_keys.dart';
 import '../../tools.dart';
 import '../../utils/http/base_request.dart';
+import '../../utils/toast_util.dart';
 import '../clock_in/clock_record_view.dart';
 import 'change_password_view.dart';
 import 'package:http/http.dart' as http;
@@ -19,8 +20,8 @@ class MyPageView extends StatefulWidget {
 }
 
 class _MyPageViewState extends State<MyPageView> {
-  String userName = '加载中...';
-  String userIdentifier = '加载中...';
+  String userName = '加載中...';
+  String userIdentifier = '加載中...';
   Uint8List? avatar;
 
   List<FunctionalItem> functionalAreaList = [
@@ -64,12 +65,13 @@ class _MyPageViewState extends State<MyPageView> {
       }
       setState(() {
         userName = data['name'] ?? '未知姓名';
-        userIdentifier = data['identifier'] ?? '未知编号';
+        userIdentifier = data['identifier'] ?? '未知編號';
       });
     } else {
+      ToastUtil.showBottomToast("系统错误");
       setState(() {
-        userName = '获取失败';
-        userIdentifier = '获取失败';
+        userName = '穫取失敗';
+        userIdentifier = '穫取失敗';
       });
     }
   }
@@ -117,7 +119,7 @@ class _MyPageViewState extends State<MyPageView> {
                           fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
-                    Text('员工编号: $userIdentifier'),
+                    Text('員工編號: $userIdentifier'),
                   ],
                 ),
               ],
@@ -171,7 +173,7 @@ class _MyPageViewState extends State<MyPageView> {
                 title: const Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('个人资料'),
+                    Text('個人資料'),
                     Icon(Icons.arrow_forward_ios, size: 16), // 右箭头图标
                   ],
                 ),
@@ -191,7 +193,7 @@ class _MyPageViewState extends State<MyPageView> {
                 title: const Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('修改密码'),
+                    Text('修改密碼'),
                     Icon(Icons.arrow_forward_ios, size: 16), // 右箭头图标
                   ],
                 ),
@@ -213,7 +215,7 @@ class _MyPageViewState extends State<MyPageView> {
                 title: const Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('退出登录'),
+                    Text('退齣登録'),
                     Icon(Icons.arrow_forward_ios, size: 16), // 右箭头图标
                   ],
                 ),

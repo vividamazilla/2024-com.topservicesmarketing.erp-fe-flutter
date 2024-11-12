@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../generated/l10n.dart';
 import '../../utils/http/base_request.dart';
+import '../../utils/toast_util.dart';
 import 'clock_in_view.dart';
 
 class PhotosClockInView extends StatefulWidget {
@@ -127,7 +128,7 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
               builder: (context) {
                 return AlertDialog(
                   title: Text('通知'),
-                  content: Text('上传成功！'),
+                  content: Text('上傳成功！'),
                   actions: [
                     TextButton(
                       onPressed: () {
@@ -135,7 +136,7 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
                         Navigator.of(context).pop(); // 返回上一页
                         Navigator.of(context).pop(true); // 返回上一页并传递 true
                       },
-                      child: Text('确定'),
+                      child: Text('確定'),
                     ),
                   ],
                 );
@@ -147,13 +148,13 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
               builder: (context) {
                 return AlertDialog(
                   title: Text('通知'),
-                  content: Text('上传失败！'),
+                  content: Text('上傳失敗！'),
                   actions: [
                     TextButton(
                       onPressed: () {
                         Navigator.of(context).pop();
                       },
-                      child: Text('确定'),
+                      child: Text('確定'),
                     ),
                   ],
                 );
@@ -166,13 +167,13 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
             builder: (context) {
               return AlertDialog(
                 title: Text('通知'),
-                content: Text('图片上传失败！'),
+                content: Text('圖片上傳失敗！'),
                 actions: [
                   TextButton(
                     onPressed: () {
                       Navigator.of(context).pop();
                     },
-                    child: Text('确定'),
+                    child: Text('確定'),
                   ),
                 ],
               );
@@ -185,13 +186,13 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
           builder: (context) {
             return AlertDialog(
               title: Text('通知'),
-              content: Text('图片上传失败！'),
+              content: Text('圖片上傳失敗！'),
               actions: [
                 TextButton(
                   onPressed: () {
                     Navigator.of(context).pop();
                   },
-                  child: Text('确定'),
+                  child: Text('確定'),
                 ),
               ],
             );
@@ -199,7 +200,7 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
         );
       }
     } catch (e) {
-      print('请求失败: $e');
+      ToastUtil.showBottomToast("系统错误");
     }
   }
 

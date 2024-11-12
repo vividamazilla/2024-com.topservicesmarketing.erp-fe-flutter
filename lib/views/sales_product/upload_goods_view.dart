@@ -10,6 +10,7 @@ import 'package:http/http.dart' as http;
 import '../../model/campaignGift.dart';
 import '../../model/product.dart';
 import '../../utils/http/base_request.dart';
+import '../../utils/toast_util.dart';
 
 class UploadGoodsView extends StatefulWidget {
   static const String routeName = "UploadGoodsView";
@@ -23,8 +24,8 @@ class UploadGoodsView extends StatefulWidget {
 class _UploadGoodsViewState extends State<UploadGoodsView> {
   String address = "山姆超市 B區";
   String salesman = "KazKaz";
-  String userName = '加载中...';
-  String userIdentifier = '加载中...';
+  String userName = '加載中...';
+  String userIdentifier = '加載中...';
   List<CampaignGift> productList = [];
   String? selectedValue;
 
@@ -54,12 +55,13 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
 
       setState(() {
         userName = data['name'] ?? '未知姓名';
-        userIdentifier = data['identifier'] ?? '未知编号';
+        userIdentifier = data['identifier'] ?? '未知編號';
       });
     } else {
       setState(() {
-        userName = '获取失败';
-        userIdentifier = '获取失败';
+        ToastUtil.showBottomToast("系统错误");
+        userName = '穫取失敗';
+        userIdentifier = '穫取失敗';
       });
     }
   }
@@ -72,7 +74,7 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
       Map<String, dynamic>? campaign = campaignJson != null
           ? jsonDecode(campaignJson) as Map<String, dynamic>
           : null;
-      address = campaign?['name'] ?? "默认地址1";
+      address = campaign?['name'] ?? "默認地址1";
     });
   }
 
@@ -118,19 +120,21 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
         }).toList();
 
         setState(() {}); // 更新 UI 以反映新的产品列表
+      }else if(response?.statusCode!=200){
+        ToastUtil.showBottomToast("系统错误");
       } else {
         showDialog(
           context: context,
           builder: (context) {
             return AlertDialog(
               title: Text('提示'),
-              content: Text('今日无赠品数据'),
+              content: Text('今日無贈品數據'),
               actions: [
                 TextButton(
                   onPressed: () {
                     Navigator.of(context).pop();
                   },
-                  child: Text('确定'),
+                  child: Text('確定'),
                 ),
               ],
             );
@@ -155,7 +159,7 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
     reference = campaignZone?['reference'] ?? '';
 
     if (reference.isEmpty) {
-      print('Reference 为空，无法提交');
+      print('Reference 爲空，無法提交');
       return;
     }
 
@@ -168,14 +172,14 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
         context: context,
         builder: (context) {
           return AlertDialog(
-            title: Text('错误'),
-            content: Text('请确保所有字段均已填写并选择图片'),
+            title: Text('錯誤'),
+            content: Text('請確保所有字段均已填寫并選擇圖片'),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text('确定'),
+                child: Text('確定'),
               ),
             ],
           );
@@ -249,25 +253,27 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
               builder: (context) {
                 return AlertDialog(
                   title: Text('成功'),
-                  content: Text('保存赠品记录成功！'),
+                  content: Text('保存贈品記録成功！'),
                   actions: [
                     TextButton(
                       onPressed: () {
                         Navigator.of(context).pop();
                       },
-                      child: Text('确定'),
+                      child: Text('確定'),
                     ),
                   ],
                 );
               },
             );
           } else {
+            ToastUtil.showBottomToast("系统错误");
             print('表单提交失败：${formResponse?.statusCode}');
           }
         } else {
           print('上传响应数据格式不正确或 reference 缺失');
         }
       } else {
+        ToastUtil.showBottomToast("系统错误");
         print('图片上传失败：${uploadResponse?.statusCode}');
       }
     } catch (e) {

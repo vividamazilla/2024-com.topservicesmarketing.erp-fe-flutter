@@ -8,6 +8,8 @@ import '../../tools.dart';
 import '../../utils/http/base_request.dart';
 import 'package:http/http.dart' as http;
 
+import '../../utils/toast_util.dart';
+
 class Cart {
   Map<String, int> _itemQuantities = {}; // 存储每个产品的数量
   Map<String, Product> products = {}; // 存储产品引用到产品实例的映射
@@ -112,9 +114,10 @@ class CustomDrawer extends StatelessWidget {
 }
 
 class _ProductCatalogViewState extends State<ProductCatalogView> {
-  List<List<String>> categories = [['综合推荐'], ['全部库存','库存充足','库存不足'], ['供应商'], ['上新','倒叙','顺序']];
+  List<List<String>> categories = [['綜合推薦'], ['全部庫存','庫存充足','庫存不足'], ['供應商'], ['上新','倒叙','順序']];
   List<TypeCategories> typeCategories = [];
   List<Product> productList = []; // 商品列表
+  List<Product> giftList = [];
   List<Product> filteredProducts = [];
   Cart cart = Cart(); // 创建购物车实例
   Map<String, TextEditingController> controllers = {}; // 输入框控制器
@@ -155,9 +158,9 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
     try {
       // 第一次请求获取商品列表
       final response =
-          await BaseRequest().toGet('/campaign/$reference/products');
+      await BaseRequest().toGet('/campaign/$reference/products');
 
-      if (response != null && response.data is List) {
+      if (response != null && response.data is List && response.statusCode == 200) {
         // 清空之前的产品列表以避免重复数据
         productList.clear();
 
@@ -166,13 +169,37 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
             .map((item) => Product.fromJson(item))
             .toList();
 
+        try {
+          final response = await BaseRequest().toGet('/campaign/$reference/gifts');
+
+          if (response != null && response.data is List && response.statusCode == 200) {
+            var dataList = response.data as List;
+
+            // 将每个 item 转换为 Product 实例并保存
+            giftList = dataList.map((item) {
+              final giftData = item['gift'] ?? {};
+              return Product.fromJson(giftData);
+            }).toList();
+          } else {
+            ToastUtil.showBottomToast("系统错误");
+            debugPrint('Unexpected response structure: ${response?.data}');
+          }
+        } catch (e) {
+          debugPrint('Failed to fetch gifts: $e');
+        }
+
+        // 剔除 giftList 中的产品
+        productList = productList.where((product) {
+          return !giftList.any((gift) => gift.reference == product.reference);
+        }).toList();
+
         for (var product in productList) {
           controllers[product.reference] = TextEditingController();
         }
 
         // 对每个产品的 photo 字段重新请求图片的数据流
         for (var product in productList) {
-          if (product.photo != null && product.photo!.isNotEmpty) {
+          if (product.photo.isNotEmpty) {
             try {
               // 使用 http 包直接发送请求
               var baseUrl = PublicKeys.baseUrl;
@@ -200,6 +227,7 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
         // 更新 UI 状态
         setState(() {}); // 更新 UI 以反映新的产品列表和图片
       } else {
+        ToastUtil.showBottomToast("系统错误");
         debugPrint('Unexpected response structure: ${response?.data}');
       }
     } catch (e) {
@@ -212,7 +240,7 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
       // 第一次请求获取商品列表
       final response = await BaseRequest().toGet('/misc/type/product');
 
-      if (response != null && response.data is List) {
+      if (response != null && response.data is List && response.statusCode==200) {
         // 清空之前的产品列表以避免重复数据
         typeCategories.clear();
 
@@ -237,6 +265,7 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
         // 更新 UI 状态
         setState(() {}); // 更新 UI 以反映新的产品列表和图片
       } else {
+        ToastUtil.showBottomToast("系统错误");
         debugPrint('Unexpected response structure: ${response?.data}');
       }
     } catch (e) {
@@ -289,11 +318,11 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text('购物车为空'),
-            content: Text('您的购物车当前没有任何商品，请添加商品后再尝试提交。'),
+            title: Text('購物車爲空'),
+            content: Text('您的購物車當前沒有任何商品，請添加商品後再嘗試提交。'),
             actions: <Widget>[
               TextButton(
-                child: Text('确定'),
+                child: Text('確定'),
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
@@ -315,7 +344,7 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                 children: [
                   CircularProgressIndicator(),
                   SizedBox(width: 16),
-                  Text('正在提交订单...'),
+                  Text('正在提交訂單...'),
                 ],
               ),
             ),
@@ -368,11 +397,11 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
             context: context,
             builder: (BuildContext context) {
               return AlertDialog(
-                title: Text('提交成功'),
-                content: Text('您的订单已成功提交！'),
+                title: Text('通知'),
+                content: Text('您的訂單已成功提交！'),
                 actions: <Widget>[
                   TextButton(
-                    child: Text('确定'),
+                    child: Text('確定'),
                     onPressed: () {
                       Navigator.of(context).pop();
                     },
@@ -385,14 +414,15 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
             cart.clearCart();
           });
         } else {
+          ToastUtil.showBottomToast("系统错误");
           debugPrint(
               'Failed to submit order: ${response?.statusCode} - ${response?.data}');
-          _showErrorDialog('提交失败', '无法提交订单，请稍后再试。');
+          _showErrorDialog('提交失敗', '無法提交訂單，請稍後再試。');
         }
       } catch (e) {
         debugPrint('Network error: $e');
         Navigator.of(context).pop();
-        _showErrorDialog('网络错误', '提交订单时发生网络错误，请检查您的连接并重试。');
+        _showErrorDialog('網絡錯誤', '提交訂單時發生網絡錯誤，請檢查您的連接并重試。');
       }
     }
   }
@@ -407,7 +437,7 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
           content: Text(content),
           actions: <Widget>[
             TextButton(
-              child: Text('确定'),
+              child: Text('確定'),
               onPressed: () {
                 Navigator.of(context).pop();
               },
@@ -675,7 +705,7 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                   vertical: 8.0, horizontal: 8.0), // 缩小上下内边距
               child: TextField(
                 decoration: InputDecoration(
-                  hintText: '输入商品ID/品牌/名称',
+                  hintText: '輸入商品ID/品牌/名稱',
                   hintStyle: TextStyle(color: Colors.grey),
                   prefixIcon: Icon(Icons.search, color: Colors.grey),
                   border: InputBorder.none,
@@ -704,7 +734,7 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                             isAscending = false;
                           } else if (selectedSubIndex[index] == 2) {
                             filteredProducts.sort((a, b) => a.made.compareTo(b.made));
-                            print("顺序");
+                            print("順序");
                             isAscending = true;
                           }
                         } else {

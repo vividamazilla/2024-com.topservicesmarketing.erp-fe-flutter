@@ -2,6 +2,7 @@ import 'package:tsm/tools.dart';
 import 'package:tsm/widgets/painters/point_line_painter.dart';
 import 'package:intl/intl.dart'; // 格式化日期
 import '../../utils/http/base_request.dart';
+import '../../utils/toast_util.dart';
 
 class ClockRecordView extends StatefulWidget {
   static const String routeName = "ClockRecordView";
@@ -49,9 +50,9 @@ class _ClockRecordViewState extends State<ClockRecordView> {
           if (item['clockType'] == 'CLOCK_IN') {
             clockType = '上班打卡';
           } else if (item['clockType'] == 'LUNCH_BEFORE') {
-            clockType = '饭前打卡';
+            clockType = '飯前打卡';
           } else if (item['clockType'] == 'LUNCH_AFTER') {
-            clockType = '饭后打卡';
+            clockType = '飯後打卡';
           } else if (item['clockType'] == 'CLOCK_OUT') {
             clockType = '下班打卡';
           }
@@ -68,6 +69,7 @@ class _ClockRecordViewState extends State<ClockRecordView> {
         details.sort((a, b) => a.clock.compareTo(b.clock));
       });
     } else {
+      ToastUtil.showBottomToast("系统错误");
       setState(() {
         number = "0";
         details = [];

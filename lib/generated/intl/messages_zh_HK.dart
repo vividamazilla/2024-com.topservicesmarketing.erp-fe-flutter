@@ -48,7 +48,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "New_product_launch": MessageLookupByLibrary.simpleMessage("上新商品"),
         "Not_clocking_in": MessageLookupByLibrary.simpleMessage("未打卡"),
         "Number_of_pieces": MessageLookupByLibrary.simpleMessage("*件數"),
-        "Number_of_pieces2": MessageLookupByLibrary.simpleMessage("送出數"),
+        "Number_of_pieces2": MessageLookupByLibrary.simpleMessage("送齣數"),
         "Opening_number": MessageLookupByLibrary.simpleMessage("開場數"),
         "Order_date": MessageLookupByLibrary.simpleMessage("下單日期"),
         "Password": MessageLookupByLibrary.simpleMessage("密碼"),

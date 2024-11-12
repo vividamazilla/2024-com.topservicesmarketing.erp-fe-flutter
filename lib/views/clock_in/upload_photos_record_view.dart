@@ -8,6 +8,7 @@ import 'package:dio/dio.dart'; // 导入 dio 包
 import '../../common/public_keys.dart';
 import '../../tools.dart';
 import '../../utils/http/base_request.dart';
+import '../../utils/toast_util.dart';
 
 class UploadPhotosRecordView extends StatefulWidget {
   static const String routeName = "UploadPhotosRecordView";
@@ -38,7 +39,9 @@ class _UploadPhotosRecordViewState extends State<UploadPhotosRecordView> {
   @override
   void initState() {
     super.initState();
-    fetchGetClockRecord();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      fetchGetClockRecord();
+    });
   }
 
   Future<void> pickImage(int clockIndex) async {
@@ -92,8 +95,7 @@ class _UploadPhotosRecordViewState extends State<UploadPhotosRecordView> {
           });
         }
       } else {
-        debugPrint(
-            'Failed to upload image with status code: ${uploadResponse?.statusCode}');
+        ToastUtil.showBottomToast("系统错误");
       }
     } catch (e) {
       debugPrint('Failed to upload image: $e');
@@ -101,7 +103,7 @@ class _UploadPhotosRecordViewState extends State<UploadPhotosRecordView> {
   }
 
   Future<void> fetchGetClockRecord() async {
-    /*showDialog(
+    showDialog(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
@@ -112,13 +114,13 @@ class _UploadPhotosRecordViewState extends State<UploadPhotosRecordView> {
               children: [
                 CircularProgressIndicator(),
                 SizedBox(width: 16),
-                Text('加载中...'),
+                Text('正在加载'),
               ],
             ),
           ),
         );
       },
-    );*/
+    );
     // 获取选中日期的00:00和24:00的时间戳
     int from_timestamp =
         DateTime(selectedDate.year, selectedDate.month, selectedDate.day)
@@ -210,15 +212,33 @@ class _UploadPhotosRecordViewState extends State<UploadPhotosRecordView> {
         }
       });
     } else {
+      ToastUtil.showBottomToast("系统错误");
       setState(() {
         clockPhotos = [[], [], [], []];
       });
     }
+    Navigator.of(context).pop();
   }
 
   Future<void> submitPhotos() async {
-    print(photosReferences);
-    print(ClockRecordReference);
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return WillPopScope(
+          onWillPop: () async => false,
+          child: AlertDialog(
+            content: Row(
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(width: 16),
+                Text('正在提交'),
+              ],
+            ),
+          ),
+        );
+      },
+    );
     // 检查 photosReferences 和 ClockRecordReference 是否为空
     if (photosReferences != null && ClockRecordReference != null) {
       for (int i = 0; i < 4; i++) {
@@ -233,10 +253,45 @@ class _UploadPhotosRecordViewState extends State<UploadPhotosRecordView> {
           final response = await BaseRequest().toPut(
               '/staff/attendance/$clockReference/photo',
               data: requestBody);
-
+          Navigator.of(context).pop();
           if (response != null && response.statusCode == 200) {
+            showDialog(
+              context: context,
+              builder: (BuildContext context) {
+                return AlertDialog(
+                  title: Text('通知'),
+                  content: Text('您已成功提交！'),
+                  actions: <Widget>[
+                    TextButton(
+                      child: Text('確定'),
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                  ],
+                );
+              },
+            );
             debugPrint('Photos submitted successfully for clock type $i');
           } else {
+            showDialog(
+              context: context,
+              builder: (BuildContext context) {
+                return AlertDialog(
+                  title: Text('通知'),
+                  content: Text('提交失敗！'),
+                  actions: <Widget>[
+                    TextButton(
+                      child: Text('確定'),
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                  ],
+                );
+              },
+            );
+            ToastUtil.showBottomToast("系统错误");
             debugPrint(
                 'Failed to submit photos for clock type $i with status code: ${response?.statusCode}');
           }
@@ -308,7 +363,7 @@ class _UploadPhotosRecordViewState extends State<UploadPhotosRecordView> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         centerTitle: true,
-        title: const Text("打卡记录附加",
+        title: const Text("打卡記録附加",
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
       ),
       body: SingleChildScrollView(
@@ -316,8 +371,8 @@ class _UploadPhotosRecordViewState extends State<UploadPhotosRecordView> {
           children: [
             buildUploadPicWidget(0, "上班记录附加"),
             buildUploadPicWidget(1, "午休前记录附加"),
-            buildUploadPicWidget(2, "午休后记录附加"),
-            buildUploadPicWidget(3, "下班记录附加"),
+            buildUploadPicWidget(2, "午休後記録附加"),
+            buildUploadPicWidget(3, "下班記録附加"),
           ],
         ),
       ),

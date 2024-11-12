@@ -20,11 +20,11 @@ class BottomNavBar extends StatelessWidget {
       items: [
         BottomNavigationBarItem(
           icon: Icon(Icons.dashboard), // 首页图标
-          label: "首页",
+          label: "首頁",
         ),
         BottomNavigationBarItem(
           icon: Icon(Icons.list_alt), // 分类图标
-          label: "商品目录",
+          label: "商品目録",
         ),
         BottomNavigationBarItem(
           icon: Icon(Icons.notifications), // 消息通知图标

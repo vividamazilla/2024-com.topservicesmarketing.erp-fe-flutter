@@ -16,6 +16,7 @@ import 'package:http/http.dart' as http;
 import '../common/public_keys.dart';
 import '../model/product.dart';
 import '../utils/http/base_request.dart';
+import '../utils/toast_util.dart';
 import '../widgets/bottom_navigation_bar.dart';
 
 class HomeView extends StatefulWidget {
@@ -37,6 +38,7 @@ class _HomeViewState extends State<HomeView> {
   LatLng? _mapCenter;
   MapController _mapController = MapController(); // 添加 MapController
   double _zoomLevel = 16.0; // 添加缩放级别
+  List<Product> giftList = [];
 
   List<FunctionalItem> functionalAreaList = [
     FunctionalItem(
@@ -134,8 +136,8 @@ class _HomeViewState extends State<HomeView> {
           : null;
 
       // 从解析后的对象中提取数据
-      address1 = campaign?['name'] ?? "默认地址1"; // 提取 campaign 的 name
-      address2 = store?['addressLine'] ?? "默认地址2"; // 提取 store 的 addressLine
+      address1 = campaign?['name'] ?? "默認地址1"; // 提取 campaign 的 name
+      address2 = store?['addressLine'] ?? "默認地址2"; // 提取 store 的 addressLine
     });
   }
 
@@ -166,7 +168,7 @@ class _HomeViewState extends State<HomeView> {
       final response1 =
           await BaseRequest().toGet('/campaign/zone/$reference/photos');
 
-      if (response1 != null && response1.data is List) {
+      if (response1 != null && response1.data is List && response1.statusCode == 200) {
         // 清空 swiperList 以避免重复数据
         swiperList.clear();
 
@@ -199,6 +201,7 @@ class _HomeViewState extends State<HomeView> {
           }
         }
       } else {
+        ToastUtil.showBottomToast("系统错误");
         debugPrint('Response1 does not contain a valid list of photos.');
       }
     } catch (e) {
@@ -237,7 +240,7 @@ class _HomeViewState extends State<HomeView> {
       final response =
           await BaseRequest().toGet('/campaign/$reference/products');
 
-      if (response != null && response.data is List) {
+      if (response != null && response.data is List && response.statusCode == 200) {
         // 清空之前的产品列表以避免重复数据
         productList.clear();
 
@@ -245,6 +248,30 @@ class _HomeViewState extends State<HomeView> {
         productList = (response.data as List)
             .map((item) => Product.fromJson(item))
             .toList();
+
+        try {
+          final response = await BaseRequest().toGet('/campaign/$reference/gifts');
+
+          if (response != null && response.data is List && response.statusCode == 200) {
+            var dataList = response.data as List;
+
+            // 将每个 item 转换为 Product 实例并保存
+            giftList = dataList.map((item) {
+              final giftData = item['gift'] ?? {};
+              return Product.fromJson(giftData);
+            }).toList();
+          } else {
+            ToastUtil.showBottomToast("系统错误");
+            debugPrint('Unexpected response structure: ${response?.data}');
+          }
+        } catch (e) {
+          debugPrint('Failed to fetch gifts: $e');
+        }
+
+        // 剔除 giftList 中的产品
+        productList = productList.where((product) {
+          return !giftList.any((gift) => gift.reference == product.reference);
+        }).toList();
 
         // 对每个产品的 photo 字段重新请求图片的数据流
         for (var product in productList) {
@@ -275,6 +302,7 @@ class _HomeViewState extends State<HomeView> {
         // 更新 UI 状态
         setState(() {}); // 更新 UI 以反映新的产品列表和图片
       } else {
+        ToastUtil.showBottomToast("系统错误");
         debugPrint('Unexpected response structure: ${response?.data}');
       }
     } catch (e) {

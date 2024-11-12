@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tsm/tools.dart';
 import 'package:tsm/views/sales_product/upload_goods_view.dart';
 import '../../utils/http/base_request.dart';
+import '../../utils/toast_util.dart';
 
 class SalesProductListView extends StatefulWidget {
   static const String routeName = "SalesProductListView";
@@ -48,6 +49,7 @@ class _SalesProductListViewState extends State<SalesProductListView> {
         list = data.map((item) => SaleProductModel.fromJson(item)).toList();
       });
     } else {
+      ToastUtil.showBottomToast("系统错误");
       setState(() {
         list = [];
       });
@@ -259,11 +261,11 @@ class SaleProductModel {
   factory SaleProductModel.fromJson(Map<String, dynamic> json) {
     return SaleProductModel(
       img: json['photo'] ?? 'assets/images/404.jpg', // 从 JSON 中获取图像，若为空则使用默认图像
-      name: json['name'] ?? '未知产品',
-      number: json['number'] ?? '未编号',
+      name: json['name'] ?? '未知產品',
+      number: json['number'] ?? '未編號',
       count: json['count'] ?? 0,
       amount: json['amount']?.toDouble() ?? 0.0,
-      salesman: json['salesman'] ?? '未知销售员',
+      salesman: json['salesman'] ?? '未知銷售員',
       orderDate: json['orderDate'] ?? '未知日期',
     );
   }

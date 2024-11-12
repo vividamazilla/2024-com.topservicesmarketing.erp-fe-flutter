@@ -45,6 +45,7 @@ class MyApp extends StatelessWidget {
       navigatorKey: AppUtils.navigatorKey,
       routes: AppRoute.routes,
       initialRoute: SignLoginView.routeName,
+      debugShowCheckedModeBanner: false, // 手动关闭调试标识
       theme: ThemeData(
         visualDensity: VisualDensity.adaptivePlatformDensity,
       ),

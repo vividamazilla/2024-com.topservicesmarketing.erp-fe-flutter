@@ -183,12 +183,12 @@ class _SignLoginViewState extends State<SignLoginView> {
       } else {
         // 登录失败，显示错误信息
         debugPrint('Login failed, res is null');
-        ToastUtil.showBottomToast("登录失败，请检查用户名和密码");
+        ToastUtil.showBottomToast("登録失敗，請檢查用户名和密碼");
       }
     } else {
       // 输入为空，显示提示信息
       debugPrint('Input fields are empty');
-      ToastUtil.showBottomToast("请输入用户名和密码");
+      ToastUtil.showBottomToast("請輸入用户名和密碼");
     }
 
     setState(() {

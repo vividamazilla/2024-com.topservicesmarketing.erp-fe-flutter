@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tsm/views/clock_in/upload_photos_record_view.dart';
 import '../../common/public_keys.dart';
 import '../../utils/http/base_request.dart';
+import '../../utils/toast_util.dart';
 
 class ClockInView extends StatefulWidget {
   static const String routeName = "ClockInView";
@@ -72,12 +73,14 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      fetchGetClockRecord();
+    });
     _startMonitoringDistance();
     fetchGetUser();
     fetchGetWorkTime();
     fetchStoredAddresses();
     _startClock(); // 开始时间更新
-    fetchGetClockRecord();
     _getCurrentLocation();
     _getCampaignLocation();
     _initializeLocation();
@@ -91,7 +94,7 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
     serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       print('Location services are disabled.');
-      return Future.error('Location services are disabled.');
+      return ToastUtil.showBottomToast("定位服務未開啓");;
     }
 
     permission = await Geolocator.checkPermission();
@@ -99,7 +102,7 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
         print('Location permissions are denied.');
-        return Future.error('Location permissions are denied');
+        return Future.error('定位權限未開啓');
       }
     }
 
@@ -113,8 +116,7 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
     try {
       final position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,
-      );
-
+      ).timeout(Duration(seconds: 30));
       setState(() {
         _currentPosition = position;
         _mapCenter = LatLng(position.latitude, position.longitude);
@@ -154,6 +156,7 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
   }
 
   void _startMonitoringDistance() {
+
     Timer.periodic(const Duration(seconds: 3), (Timer timer) {
       _monitorDistance();
     });
@@ -183,6 +186,7 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
 
       // 从解析后的对象中提取数据
       campaignName = campaign?['name'] ?? "默认地址1"; // 提取 campaign 的 name
+
 
       if (distance <= 200) {
         tips = '您已進入打卡范围：$campaignName';
@@ -222,7 +226,7 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
       Map<String, dynamic>? campaign = campaignJson != null
           ? jsonDecode(campaignJson) as Map<String, dynamic>
           : null;
-      targetAddress = targetAddress + (campaign?['name'] ?? "默认地址1");
+      targetAddress = targetAddress + (campaign?['name'] ?? "默認地址1");
     });
   }
 
@@ -250,7 +254,7 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
           });
         }
       } catch (e) {
-        debugPrint('Failed to fetch photo: $e');
+        ToastUtil.showBottomToast("系统错误");
       }
 
       setState(() {
@@ -271,11 +275,10 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
           ClockInItem(label: "下班 ${_convertTimeFormat(dutyTimeTil)}"),
         ];
       });
-      print('clockList: $clockInTime');
     } else {
       setState(() {
-        userName = '获取失败';
-        userIdentifier = '获取失败';
+        userName = '穫取失敗';
+        userIdentifier = '穫取失敗';
       });
     }
   }
@@ -305,19 +308,38 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
       });
       print('clockList:$clockInTime');
     } else {
+      ToastUtil.showBottomToast("系统错误");
       setState(() {
-        dutyTimeFrom = '获取失败';
-        dutyTimeTil = '获取失败';
+        dutyTimeFrom = '穫取失敗';
+        dutyTimeTil = '穫取失敗';
       });
     }
   }
 
   Future<void> fetchGetClockRecord() async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return WillPopScope(
+          onWillPop: () async => false,
+          child: AlertDialog(
+            content: Row(
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(width: 16),
+                Text('正在加载'),
+              ],
+            ),
+          ),
+        );
+      },
+    );
     int from_timestamp =
         DateTime(selectedDate.year, selectedDate.month, selectedDate.day)
             .millisecondsSinceEpoch;
     int to_timestamp = DateTime(
-            selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59)
+        selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59)
         .millisecondsSinceEpoch;
 
     final response = await BaseRequest().toGet('/staff/attendance/from/$from_timestamp/to/$to_timestamp');
@@ -340,6 +362,23 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
           clockTimes[0] = clockTime;
         }
       }
+      for (var item in data) {
+        final clockType = item['clockType'];
+        switch (clockType) {
+          case 'CLOCK_IN':
+            clockRecordStatus[0] = 1;
+            break;
+          case 'LUNCH_BEFORE':
+            clockRecordStatus[1] = 1;
+            break;
+          case 'LUNCH_AFTER':
+            clockRecordStatus[2] = 1;
+            break;
+          case 'CLOCK_OUT':
+            clockRecordStatus[3] = 1;
+            break;
+        }
+      }
 
       for (var clockType in [
         'CLOCK_OUT',
@@ -357,7 +396,7 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
                 clockTimes[1] = clockTime; // 保存下班时间
                 clockTypeForPhoto = 'CLOCK_OUT';
                 clockRecordStatus[3]=1;
-                clockWord = "无需打卡";
+                clockWord = "無需打卡";
                 break;
               case 'LUNCH_AFTER':
                 clockTypeForPhoto = 'CLOCK_OUT';
@@ -367,13 +406,13 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
               case 'LUNCH_BEFORE':
                 clockTypeForPhoto = 'LUNCH_AFTER';
                 clockRecordStatus[1]=1;
-                clockWord = "饭后打卡";
+                clockWord = "飯後打卡";
                 break;
               case 'CLOCK_IN':
                 clockTimes[0] = clockTime; // 保存上班时间
                 clockTypeForPhoto = 'LUNCH_BEFORE';
                 clockRecordStatus[0]=1;
-                clockWord = "饭前打卡";
+                clockWord = "飯前打卡";
                 break;
             }
             found = true;
@@ -384,6 +423,7 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
           break;
         }
       }
+      print('1111111:$clockRecordStatus');
       // 获取图片并存储到对应的打卡类型列表中
       for (var item in data) {
         final clockType = item['clockType'];
@@ -439,6 +479,7 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
         });
       }
     } else {
+      ToastUtil.showBottomToast("系统错误");
       if (mounted) {
         setState(() {
           clockPhotos = [[], [], [], []];
@@ -446,8 +487,9 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
         });
       }
     }
+    setState(() {});
+    Navigator.of(context).pop();
   }
-
 // 时间转换函数
   String _convertTimeFormat(String time) {
     try {
@@ -481,8 +523,8 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
       return "$hour:$formattedMinute:$formattedSecond $period";
     } catch (e) {
       // 处理异常
-      print('时间格式转换错误: $e');
-      return '时间格式错误';
+      print('時間格式轉換錯誤: $e');
+      return '時間格式錯誤';
     }
   }
 
@@ -568,7 +610,7 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
           style: TextStyle(fontSize: 18.w, fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          "员工编号 $userIdentifier",
+          "員工編號 $userIdentifier",
           style: const TextStyle(color: Color(0xff626B74)),
         ),
       ),
@@ -796,7 +838,7 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    ['上班打卡', '饭前打卡', '饭后打卡', '下班打卡'][i],
+                    ['上班打卡', '飯前打卡', '飯後打卡', '下班打卡'][i],
                     textAlign: TextAlign.center,
                   ),
                   SizedBox(height: 8.0),
@@ -867,7 +909,7 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text('确定'),
+                child: Text('確定'),
               ),
             ],
           );
@@ -884,13 +926,13 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
         builder: (context) {
           return AlertDialog(
             title: Text('提示'),
-            content: Text('未进入打卡区域！'),
+            content: Text('未進入打卡區域！'),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text('确定'),
+                child: Text('確定'),
               ),
             ],
           );
