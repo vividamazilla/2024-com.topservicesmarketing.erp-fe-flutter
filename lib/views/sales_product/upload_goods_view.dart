@@ -120,7 +120,7 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
         }).toList();
 
         setState(() {}); // 更新 UI 以反映新的产品列表
-      }else if(response?.statusCode!=200){
+      } else if (response?.statusCode != 200) {
         ToastUtil.showBottomToast("系统错误");
       } else {
         showDialog(
@@ -188,6 +188,46 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
       return;
     }
 
+    if (giftQuantity == 0) {
+      showDialog(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            title: Text('提示'),
+            content: Text('提交数量不能为0'),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: Text('確定'),
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return WillPopScope(
+          onWillPop: () async => false,
+          child: AlertDialog(
+            content: Row(
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(width: 16),
+                Text('正在提交訂單...'),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
     try {
       // 构建图片上传的 FormData
       FormData formData = FormData.fromMap({
@@ -207,8 +247,8 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
           },
         ),
       );
-
       if (uploadResponse != null && uploadResponse.statusCode == 200) {
+        Navigator.of(context).pop();
         var jsonResponse = uploadResponse.data;
 
         if (jsonResponse != null && jsonResponse['reference'] != null) {

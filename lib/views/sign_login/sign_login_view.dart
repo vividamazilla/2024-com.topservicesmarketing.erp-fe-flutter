@@ -161,7 +161,8 @@ class _SignLoginViewState extends State<SignLoginView> {
           final response = await BaseRequest().toGet('/staff/roster');
           debugPrint('Roster Response: ${response?.data}');
 
-          Map<String, dynamic>? responseData = response?.data as Map<String, dynamic>?;
+          Map<String, dynamic>? responseData =
+              response?.data as Map<String, dynamic>?;
           if (responseData != null && responseData.containsKey('campaign')) {
             await saveCampaignData(responseData, prefs); // 封装存储逻辑
             debugPrint('Saved campaign data: ${responseData['campaign']}');
@@ -191,8 +192,7 @@ class _SignLoginViewState extends State<SignLoginView> {
       ToastUtil.showBottomToast("請輸入用户名和密碼");
     }
 
-    setState(() {
-    });
+    setState(() {});
   }
 
   Future<void> saveCampaignData(

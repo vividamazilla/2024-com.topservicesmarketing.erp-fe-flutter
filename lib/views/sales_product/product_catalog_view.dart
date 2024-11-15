@@ -114,7 +114,12 @@ class CustomDrawer extends StatelessWidget {
 }
 
 class _ProductCatalogViewState extends State<ProductCatalogView> {
-  List<List<String>> categories = [['綜合推薦'], ['全部庫存','庫存充足','庫存不足'], ['供應商'], ['上新','倒叙','順序']];
+  List<List<String>> categories = [
+    ['綜合推薦'],
+    ['全部庫存', '庫存充足', '庫存不足'],
+    ['供應商'],
+    ['上新', '倒叙', '順序']
+  ];
   List<TypeCategories> typeCategories = [];
   List<Product> productList = []; // 商品列表
   List<Product> giftList = [];
@@ -158,9 +163,11 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
     try {
       // 第一次请求获取商品列表
       final response =
-      await BaseRequest().toGet('/campaign/$reference/products');
+          await BaseRequest().toGet('/campaign/$reference/products');
 
-      if (response != null && response.data is List && response.statusCode == 200) {
+      if (response != null &&
+          response.data is List &&
+          response.statusCode == 200) {
         // 清空之前的产品列表以避免重复数据
         productList.clear();
 
@@ -170,9 +177,12 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
             .toList();
 
         try {
-          final response = await BaseRequest().toGet('/campaign/$reference/gifts');
+          final response =
+              await BaseRequest().toGet('/campaign/$reference/gifts');
 
-          if (response != null && response.data is List && response.statusCode == 200) {
+          if (response != null &&
+              response.data is List &&
+              response.statusCode == 200) {
             var dataList = response.data as List;
 
             // 将每个 item 转换为 Product 实例并保存
@@ -240,7 +250,9 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
       // 第一次请求获取商品列表
       final response = await BaseRequest().toGet('/misc/type/product');
 
-      if (response != null && response.data is List && response.statusCode==200) {
+      if (response != null &&
+          response.data is List &&
+          response.statusCode == 200) {
         // 清空之前的产品列表以避免重复数据
         typeCategories.clear();
 
@@ -727,13 +739,16 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                       setState(() {
                         selectedSubIndex[index] = value!;
                         selectedIndex = index; // 更新选中的按钮索引
-                        if (index == 3) { // 按时间排序
+                        if (index == 3) {
+                          // 按时间排序
                           if (selectedSubIndex[index] == 1) {
-                            filteredProducts.sort((a, b) => b.made.compareTo(a.made));
+                            filteredProducts
+                                .sort((a, b) => b.made.compareTo(a.made));
                             print("倒叙");
                             isAscending = false;
                           } else if (selectedSubIndex[index] == 2) {
-                            filteredProducts.sort((a, b) => a.made.compareTo(b.made));
+                            filteredProducts
+                                .sort((a, b) => a.made.compareTo(b.made));
                             print("順序");
                             isAscending = true;
                           }
@@ -760,11 +775,13 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                         }
                       });
                     },
-                    items: categories[index].map<DropdownMenuItem<int>>((String value) {
+                    items: categories[index]
+                        .map<DropdownMenuItem<int>>((String value) {
                       return DropdownMenuItem<int>(
                         value: categories[index].indexOf(value),
                         child: Padding(
-                          padding: const EdgeInsets.only(left: 4.0), // 调整文字和图标的间距
+                          padding:
+                              const EdgeInsets.only(left: 4.0), // 调整文字和图标的间距
                           child: Container(
                             alignment: AlignmentDirectional.center, // 文字居中
                             child: Text(
@@ -781,7 +798,10 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                     }).toList(),
 
                     icon: Icon(
-                      index == 3 ? (isAscending ? Icons.arrow_upward : Icons.arrow_downward)
+                      index == 3
+                          ? (isAscending
+                              ? Icons.arrow_upward
+                              : Icons.arrow_downward)
                           : Icons.keyboard_arrow_down,
                       color: selectedIndex == index
                           ? Colors.black
@@ -800,7 +820,6 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
               }),
             ),
           ),
-
           Expanded(
             child: Row(
               children: [
@@ -844,65 +863,72 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                         child: Padding(
                           padding: const EdgeInsets.all(8.0),
                           child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               // 商品图片
                               Container(
-                                margin: EdgeInsets.only(right: 12.w),
+                                margin: EdgeInsets.only(right: 12),
                                 child: product.photoData != null
                                     ? Image.memory(
                                         product.photoData!,
-                                        width: 50.w,
-                                        height: 50.w,
+                                        width: 50,
+                                        height: 50,
+                                        fit: BoxFit.cover,
                                         errorBuilder:
                                             (context, error, stackTrace) {
                                           return Image.asset(
                                             Assets.images404,
-                                            width: 50.w,
-                                            height: 50.w,
-                                          ); // 如果加载失败，显示默认图片
+                                            width: 50,
+                                            height: 50,
+                                            fit: BoxFit.cover,
+                                          );
                                         },
                                       )
                                     : Image.network(
-                                        '/misc/extern/asset/${product.photo}', // 使用网络图片
-                                        width: 50.w,
-                                        height: 50.w,
+                                        '/misc/extern/asset/${product.photo}',
+                                        width: 50,
+                                        height: 50,
+                                        fit: BoxFit.cover,
                                         errorBuilder:
                                             (context, error, stackTrace) {
                                           return Image.asset(
                                             Assets.images404,
-                                            width: 50.w,
-                                            height: 50.w,
-                                          ); // 如果加载失败，显示默认图片
+                                            width: 50,
+                                            height: 50,
+                                            fit: BoxFit.cover,
+                                          );
                                         },
                                       ),
                               ),
-                              const SizedBox(width: 8.0), // 间隔
+                              const SizedBox(width: 8.0),
                               // 文本部分
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    // 上层：商品名称
+                                    // 商品名称
                                     Text(
                                       product.name,
                                       style: const TextStyle(
                                           fontWeight: FontWeight.w500),
-                                      maxLines: 2, // 限制为两行
-                                      overflow:
-                                          TextOverflow.ellipsis, // 溢出时显示省略号
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                    // 下层：价格和数量控制
+                                    const SizedBox(height: 4.0),
+                                    // 价格和数量控制
                                     Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
                                       children: [
+                                        // 显示价格
                                         Text(
-                                          "\$${product.price.toStringAsFixed(2)}", // 动态显示价格
+                                          "\$${product.price.toStringAsFixed(2)}",
                                           style: const TextStyle(
                                             color: Color(0xff444650),
                                             fontWeight: FontWeight.bold,
                                           ),
                                         ),
+                                        // 数量控制区域
                                         Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
@@ -911,68 +937,82 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                                               IconButton(
                                                 icon: Icon(Icons.remove,
                                                     color: Colors.grey),
-                                                padding: EdgeInsets.all(
-                                                    0), // 去除内边距，按钮无间隙
+                                                padding: EdgeInsets.zero,
                                                 onPressed: () {
-                                                  updateCartQuantity(product,
-                                                      quantity - 1); // 更新数量
+                                                  updateCartQuantity(
+                                                      product, quantity - 1);
                                                 },
                                               ),
-                                              // 动态宽度输入框
-                                              IntrinsicWidth(
-                                                child: TextField(
-                                                  controller: controllers[
-                                                      product.reference],
-                                                  maxLength:
-                                                      5, // 限制最大字符长度为4（最大值9999）
-                                                  inputFormatters: [
-                                                    FilteringTextInputFormatter
-                                                        .digitsOnly, // 只允许输入数字
-                                                  ],
-                                                  decoration:
-                                                      const InputDecoration(
-                                                    border:
-                                                        InputBorder.none, // 无边框
-                                                    counterText: "", // 隐藏字符计数器
-                                                    isDense: true, // 使输入框高度更小
-                                                    contentPadding:
-                                                        EdgeInsets.symmetric(
-                                                            vertical: 5,
-                                                            horizontal:
-                                                                0), // 无横向边距
+                                              // 动态输入框
+                                              Flexible(
+                                                child: ConstrainedBox(
+                                                  constraints: BoxConstraints(
+                                                      maxWidth: 40), // 限制最大宽度
+                                                  child: TextField(
+                                                    controller: controllers[
+                                                        product.reference],
+                                                    maxLength: 5,
+                                                    inputFormatters: [
+                                                      FilteringTextInputFormatter
+                                                          .digitsOnly,
+                                                      LengthLimitingTextInputFormatter(
+                                                          5),
+                                                    ],
+                                                    decoration:
+                                                        const InputDecoration(
+                                                      border: InputBorder.none,
+                                                      counterText: "",
+                                                      isDense: true,
+                                                      contentPadding:
+                                                          EdgeInsets.symmetric(
+                                                        vertical: 5,
+                                                        horizontal: 0,
+                                                      ),
+                                                    ),
+                                                    textAlign: TextAlign.center,
+                                                    keyboardType:
+                                                        TextInputType.number,
+                                                    onChanged: (value) {
+                                                      int quantity =
+                                                          int.tryParse(value) ??
+                                                              0;
+                                                      if (quantity > 9999) {
+                                                        quantity = 9999;
+                                                        controllers[product
+                                                                    .reference]
+                                                                ?.text =
+                                                            quantity.toString();
+                                                      } else if (value.length >
+                                                          2) {
+                                                        controllers[product
+                                                                    .reference]
+                                                                ?.text =
+                                                            value.substring(
+                                                                0, 2);
+                                                        controllers[product
+                                                                    .reference]
+                                                                ?.selection =
+                                                            TextSelection
+                                                                .fromPosition(
+                                                          TextPosition(
+                                                              offset: 2),
+                                                        );
+                                                      }
+                                                      updateCartQuantity(
+                                                          product, quantity);
+                                                    },
                                                   ),
-                                                  textAlign:
-                                                      TextAlign.center, // 中心对齐
-                                                  keyboardType: TextInputType
-                                                      .number, // 数字输入
-                                                  onChanged: (value) {
-                                                    // 实时限制输入值为 0 到 9999
-                                                    int quantity =
-                                                        int.tryParse(value) ??
-                                                            0;
-                                                    if (quantity > 9999) {
-                                                      quantity = 9999;
-                                                      controllers[product
-                                                                  .reference]
-                                                              ?.text =
-                                                          quantity
-                                                              .toString(); // 强制更新为9999
-                                                    }
-                                                    updateCartQuantity(product,
-                                                        quantity); // 实时更新购物车数量
-                                                  },
                                                 ),
-                                              ),
+                                              )
                                             ],
                                             // 增加按钮
                                             IconButton(
                                               icon: Icon(Icons.add_circle_sharp,
                                                   color: Colors.grey),
-                                              padding: EdgeInsets.all(
-                                                  0), // 去除内边距，按钮无间隙
+                                              padding: EdgeInsets.zero,
                                               onPressed: () {
-                                                updateCartQuantity(product,
-                                                    quantity + 1); // 更新数量
+                                                updateCartQuantity(
+                                                    product, quantity + 1);
                                                 debugPrint(product.reference);
                                               },
                                             ),
@@ -989,7 +1029,7 @@ class _ProductCatalogViewState extends State<ProductCatalogView> {
                       );
                     },
                   ),
-                ),
+                )
               ],
             ),
           ),

@@ -52,7 +52,9 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
     try {
       final response = await BaseRequest().toGet('/campaign/$reference/gifts');
 
-      if (response != null && response.data is List && response.statusCode == 200) {
+      if (response != null &&
+          response.data is List &&
+          response.statusCode == 200) {
         var dataList = response.data as List;
         productList.clear(); // 清空之前的产品列表以避免重复数据
 
@@ -108,8 +110,6 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
     } catch (e) {
       debugPrint('Failed to fetch products: $e');
     }
-
-
   }
 
   @override
@@ -157,6 +157,28 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
           "quantity": quantity,
         });
       }
+    }
+
+    if (productData.isEmpty) {
+      Navigator.of(context).pop(); // 关闭加载对话框
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: Text('通知'),
+            content: Text('沒有商品數量大於 0，無法提交訂單！'),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: Text('確定'),
+              ),
+            ],
+          );
+        },
+      );
+      return;
     }
 
     final prefs = await SharedPreferences.getInstance();
@@ -374,6 +396,34 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
                                         int quantity = int.tryParse(value) ?? 0;
                                         int stockQuantity = productList[index]
                                             .stockQuantity; // 使用商品的库存数量
+                                        if (quantity > stockQuantity) {
+                                          // 超出库存数量，显示提示
+                                          showDialog(
+                                            context: context,
+                                            builder: (BuildContext context) {
+                                              return AlertDialog(
+                                                title: Text('通知'),
+                                                content:
+                                                    Text('輸入的數量超過庫存數量，請重新輸入！'),
+                                                actions: [
+                                                  TextButton(
+                                                    onPressed: () {
+                                                      Navigator.of(context)
+                                                          .pop();
+                                                      // 将输入框重置为库存数量
+                                                      countControllers[index]
+                                                              .text =
+                                                          stockQuantity
+                                                              .toString();
+                                                    },
+                                                    child: Text('確定'),
+                                                  ),
+                                                ],
+                                              );
+                                            },
+                                          );
+                                          return;
+                                        }
                                         double totalPrice = stockQuantity
                                                 .toDouble() -
                                             quantity

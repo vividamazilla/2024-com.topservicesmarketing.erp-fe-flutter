@@ -162,6 +162,9 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                         if (value.length < 6) {
                           return '密碼至少需要6個字符';
                         }
+                        if (value.contains(' ')) {
+                          return '密碼不能包含空格';
+                        }
                         return null;
                       },
                     ),

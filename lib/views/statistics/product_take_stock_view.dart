@@ -30,10 +30,30 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
   @override
   void initState() {
     super.initState();
-    fetchProducts();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      fetchProducts();
+    });
   }
 
   Future<void> fetchProducts() async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return WillPopScope(
+          onWillPop: () async => false,
+          child: AlertDialog(
+            content: Row(
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(width: 16),
+                Text('正在加载中...'),
+              ],
+            ),
+          ),
+        );
+      },
+    );
     final prefs = await SharedPreferences.getInstance();
 
     // 获取存储的 JSON 字符串
@@ -54,18 +74,24 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
     }
 
     try {
-      final response = await BaseRequest().toGet('/campaign/$reference/products');
-
-      if (response != null && response.data is List && response.statusCode == 200) {
+      final response =
+          await BaseRequest().toGet('/campaign/$reference/products');
+      Navigator.of(context).pop(); // 关闭加载对话框
+      if (response != null &&
+          response.data is List &&
+          response.statusCode == 200) {
         productList.clear();
         productList = (response.data as List)
             .map((item) => Product.fromJson(item))
             .toList();
 
         try {
-          final response = await BaseRequest().toGet('/campaign/$reference/gifts');
+          final response =
+              await BaseRequest().toGet('/campaign/$reference/gifts');
 
-          if (response != null && response.data is List && response.statusCode == 200) {
+          if (response != null &&
+              response.data is List &&
+              response.statusCode == 200) {
             var dataList = response.data as List;
 
             // 将每个 item 转换为 Product 实例并保存
@@ -261,6 +287,28 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
           "quantity": quantity,
         });
       }
+    }
+
+    if (productData.isEmpty) {
+      Navigator.of(context).pop(); // 关闭加载对话框
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: Text('通知'),
+            content: Text('沒有商品數量大於 0，無法提交訂單！'),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: Text('確定'),
+              ),
+            ],
+          );
+        },
+      );
+      return;
     }
 
     final prefs = await SharedPreferences.getInstance();
@@ -490,12 +538,45 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
                                       controller: countControllers[index],
                                       textAlign: TextAlign.center,
                                       decoration: InputDecoration(
-                                          border: InputBorder.none),
+                                        border: InputBorder.none,
+                                      ),
                                       inputFormatters: [
                                         FilteringTextInputFormatter.digitsOnly,
                                       ],
                                       onChanged: (value) {
                                         int quantity = int.tryParse(value) ?? 0;
+                                        int stockQuantity =
+                                            productList[index].stockQuantity;
+
+                                        if (quantity > stockQuantity) {
+                                          // 超出库存数量，显示提示
+                                          showDialog(
+                                            context: context,
+                                            builder: (BuildContext context) {
+                                              return AlertDialog(
+                                                title: Text('通知'),
+                                                content:
+                                                    Text('輸入的數量超過庫存數量，請重新輸入！'),
+                                                actions: [
+                                                  TextButton(
+                                                    onPressed: () {
+                                                      Navigator.of(context)
+                                                          .pop();
+                                                      // 将输入框重置为库存数量
+                                                      countControllers[index]
+                                                              .text =
+                                                          stockQuantity
+                                                              .toString();
+                                                    },
+                                                    child: Text('確定'),
+                                                  ),
+                                                ],
+                                              );
+                                            },
+                                          );
+                                          return;
+                                        }
+
                                         double price =
                                             productList[index].price; // 使用商品的价格
                                         double totalPrice = quantity * price;

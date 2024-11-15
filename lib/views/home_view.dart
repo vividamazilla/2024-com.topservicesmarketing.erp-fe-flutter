@@ -168,7 +168,9 @@ class _HomeViewState extends State<HomeView> {
       final response1 =
           await BaseRequest().toGet('/campaign/zone/$reference/photos');
 
-      if (response1 != null && response1.data is List && response1.statusCode == 200) {
+      if (response1 != null &&
+          response1.data is List &&
+          response1.statusCode == 200) {
         // 清空 swiperList 以避免重复数据
         swiperList.clear();
 
@@ -240,7 +242,9 @@ class _HomeViewState extends State<HomeView> {
       final response =
           await BaseRequest().toGet('/campaign/$reference/products');
 
-      if (response != null && response.data is List && response.statusCode == 200) {
+      if (response != null &&
+          response.data is List &&
+          response.statusCode == 200) {
         // 清空之前的产品列表以避免重复数据
         productList.clear();
 
@@ -250,9 +254,12 @@ class _HomeViewState extends State<HomeView> {
             .toList();
 
         try {
-          final response = await BaseRequest().toGet('/campaign/$reference/gifts');
+          final response =
+              await BaseRequest().toGet('/campaign/$reference/gifts');
 
-          if (response != null && response.data is List && response.statusCode == 200) {
+          if (response != null &&
+              response.data is List &&
+              response.statusCode == 200) {
             var dataList = response.data as List;
 
             // 将每个 item 转换为 Product 实例并保存

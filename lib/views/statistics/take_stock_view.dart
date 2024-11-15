@@ -18,7 +18,8 @@ class TakeStockView extends StatefulWidget {
   State<TakeStockView> createState() => _TakeStockViewState();
 }
 
-class _TakeStockViewState extends State<TakeStockView> {
+class _TakeStockViewState extends State<TakeStockView>
+    with WidgetsBindingObserver {
   String address = '';
   String salesman = '';
   String date = '';
@@ -90,6 +91,8 @@ class _TakeStockViewState extends State<TakeStockView> {
       debugPrint('No sale total found in SharedPreferences.');
       saleTotal = '\$0.00'; // 如果没有找到，设置为 0.00
     }
+
+    setState(() {});
   }
 
   @override
@@ -114,25 +117,30 @@ class _TakeStockViewState extends State<TakeStockView> {
   }
 
   Widget buildHeaderWidget() {
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: 30.w),
-      child: Column(
-        children: [
-          ListTile(
-            leading: Text(S.current.Address),
-            trailing: Text(address),
+    return WillPopScope(
+        onWillPop: () async {
+          await loadProductQuantities(); // 每次返回时刷新数据
+          return true;
+        },
+        child: Container(
+          margin: EdgeInsets.symmetric(horizontal: 30.w),
+          child: Column(
+            children: [
+              ListTile(
+                leading: Text(S.current.Address),
+                trailing: Text(address),
+              ),
+              ListTile(
+                leading: Text(S.current.Salesman),
+                trailing: Text(salesman),
+              ),
+              ListTile(
+                leading: Text(S.current.Date),
+                trailing: Text(date),
+              ),
+            ],
           ),
-          ListTile(
-            leading: Text(S.current.Salesman),
-            trailing: Text(salesman),
-          ),
-          ListTile(
-            leading: Text(S.current.Date),
-            trailing: Text(date),
-          ),
-        ],
-      ),
-    );
+        ));
   }
 
   Widget buildOptionWidget() {
@@ -179,10 +187,20 @@ class _TakeStockViewState extends State<TakeStockView> {
   }
 
   productTakeStock() {
-    Navigator.pushNamed(context, ProductTakeStockView.routeName);
+    Navigator.pushNamed(context, ProductTakeStockView.routeName).then((_) {
+      // 当返回到当前页面时刷新数据
+      _refreshData();
+    });
   }
 
   giveaway() {
-    Navigator.pushNamed(context, GiftInventoryView.routeName);
+    Navigator.pushNamed(context, GiftInventoryView.routeName).then((_) {
+      // 当返回到当前页面时刷新数据
+      _refreshData();
+    });
+  }
+
+  void _refreshData() {
+    loadProductQuantities();
   }
 }

@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tsm/tools.dart';
 import 'package:tsm/views/statistics/product_take_stock_view.dart';
 import 'package:tsm/views/statistics/take_stock_view.dart';
@@ -14,7 +18,8 @@ class StatisticsView extends StatefulWidget {
   State<StatisticsView> createState() => _StatisticsViewState();
 }
 
-class _StatisticsViewState extends State<StatisticsView> {
+class _StatisticsViewState extends State<StatisticsView>
+    with WidgetsBindingObserver {
   bool todayNoStatistics = true;
   String address = '山姆超市 B區';
   String salesman = 'KazKaz';
@@ -22,15 +27,53 @@ class _StatisticsViewState extends State<StatisticsView> {
   String saleTotal = '\$998.0';
 
   @override
+  void initState() {
+    super.initState();
+    loadProductQuantities(); // 初始加载数据
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // 确保每次返回到该页面时刷新数据
+      loadProductQuantities();
+    }
+  }
+
+  Future<void> loadProductQuantities() async {
+    final prefs = await SharedPreferences.getInstance();
+    String? productDataJson = prefs.getString('product_data');
+    String? saleTotalJson = prefs.getString('sale_total'); // 加载总销售额
+
+    debugPrint('Loaded product data JSON: $productDataJson'); // 调试信息
+
+    // 加载总销售额
+    if (saleTotalJson != null) {
+      saleTotal = '\$${saleTotalJson}'; // 更新总销售额的显示
+      debugPrint('Loaded sale total: $saleTotal'); // 调试信息
+    } else {
+      debugPrint('No sale total found in SharedPreferences.');
+    }
+
+    setState(() {}); // 刷新界面
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            buildCalendarWidget(),
-            todayNoStatistics ? buildNoStatistics() : buildStatistics(),
-          ],
+    return WillPopScope(
+      onWillPop: () async {
+        await loadProductQuantities(); // 每次返回时刷新数据
+        return true;
+      },
+      child: Scaffold(
+        appBar: AppBar(),
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              buildCalendarWidget(),
+              todayNoStatistics ? buildNoStatistics() : buildStatistics(),
+            ],
+          ),
         ),
       ),
     );
@@ -147,18 +190,32 @@ class _StatisticsViewState extends State<StatisticsView> {
   }
 
   takeStock() {
-    Navigator.pushNamed(context, TakeStockView.routeName);
+    Navigator.pushNamed(context, TakeStockView.routeName).then((_) {
+      // 当返回到当前页面时刷新数据
+      _refreshData();
+    });
+    ;
   }
 
   productTakeStock() {
-    Navigator.pushNamed(context, ProductTakeStockView.routeName);
+    Navigator.pushNamed(context, ProductTakeStockView.routeName).then((_) {
+      // 当返回到当前页面时刷新数据
+      _refreshData();
+    });
+    ;
   }
 
   giveaway() {
-    Navigator.pushNamed(context, GiftInventoryView.routeName);
+    Navigator.pushNamed(context, GiftInventoryView.routeName)
+        .then((_) => loadProductQuantities());
   }
 
   tasteCheck() {
-    Navigator.pushNamed(context, TasteCheckView.routeName);
+    Navigator.pushNamed(context, TasteCheckView.routeName)
+        .then((_) => loadProductQuantities());
+  }
+
+  void _refreshData() {
+    loadProductQuantities();
   }
 }

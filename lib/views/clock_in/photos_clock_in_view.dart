@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../generated/l10n.dart';
 import '../../utils/http/base_request.dart';
@@ -205,6 +206,18 @@ class _PhotosClockInViewState extends State<PhotosClockInView> {
   }
 
   void takePhoto() async {
+    // 检查相机权限
+    var status = await Permission.camera.status;
+    if (!status.isGranted) {
+      // 请求相机权限
+      status = await Permission.camera.request();
+      if (!status.isGranted) {
+        ToastUtil.showBottomToast("请授予相机权限");
+        return;
+      }
+    }
+
+    // 拍照
     final pickedFile =
         await ImagePicker().pickImage(source: ImageSource.camera);
     if (pickedFile != null) {

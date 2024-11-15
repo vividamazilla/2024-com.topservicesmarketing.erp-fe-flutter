@@ -35,6 +35,7 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
   String tips = '';
   String campaignName = '';
   int clock_in_status = 0;
+  int photo_clock_status = 1;
   String _currentTime = ''; // 实时时间显示
   Timer? _timer; // 定义计时器
   Position? _currentPosition;
@@ -68,15 +69,15 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
     [], // LUNCH_AFTER
     [] // CLOCK_OUT
   ];
-  List<int> clockRecordStatus =[0,0,0,0];
+  List<int> clockRecordStatus = [0, 0, 0, 0];
 
   @override
   void initState() {
     super.initState();
+    _startMonitoringDistance();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       fetchGetClockRecord();
     });
-    _startMonitoringDistance();
     fetchGetUser();
     fetchGetWorkTime();
     fetchStoredAddresses();
@@ -94,7 +95,8 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
     serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       print('Location services are disabled.');
-      return ToastUtil.showBottomToast("定位服務未開啓");;
+      return ToastUtil.showBottomToast("定位服務未開啓");
+      ;
     }
 
     permission = await Geolocator.checkPermission();
@@ -156,7 +158,6 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
   }
 
   void _startMonitoringDistance() {
-
     Timer.periodic(const Duration(seconds: 3), (Timer timer) {
       _monitorDistance();
     });
@@ -186,7 +187,6 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
 
       // 从解析后的对象中提取数据
       campaignName = campaign?['name'] ?? "默认地址1"; // 提取 campaign 的 name
-
 
       if (distance <= 200) {
         tips = '您已進入打卡范围：$campaignName';
@@ -339,10 +339,11 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
         DateTime(selectedDate.year, selectedDate.month, selectedDate.day)
             .millisecondsSinceEpoch;
     int to_timestamp = DateTime(
-        selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59)
+            selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59)
         .millisecondsSinceEpoch;
 
-    final response = await BaseRequest().toGet('/staff/attendance/from/$from_timestamp/to/$to_timestamp');
+    final response = await BaseRequest()
+        .toGet('/staff/attendance/from/$from_timestamp/to/$to_timestamp');
 
     if (response != null &&
         response.statusCode == 200 &&
@@ -395,23 +396,24 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
               case 'CLOCK_OUT':
                 clockTimes[1] = clockTime; // 保存下班时间
                 clockTypeForPhoto = 'CLOCK_OUT';
-                clockRecordStatus[3]=1;
+                clockRecordStatus[3] = 1;
                 clockWord = "無需打卡";
+                photo_clock_status = 0;
                 break;
               case 'LUNCH_AFTER':
                 clockTypeForPhoto = 'CLOCK_OUT';
-                clockRecordStatus[2]=1;
+                clockRecordStatus[2] = 1;
                 clockWord = "下班打卡";
                 break;
               case 'LUNCH_BEFORE':
                 clockTypeForPhoto = 'LUNCH_AFTER';
-                clockRecordStatus[1]=1;
+                clockRecordStatus[1] = 1;
                 clockWord = "飯後打卡";
                 break;
               case 'CLOCK_IN':
                 clockTimes[0] = clockTime; // 保存上班时间
                 clockTypeForPhoto = 'LUNCH_BEFORE';
-                clockRecordStatus[0]=1;
+                clockRecordStatus[0] = 1;
                 clockWord = "飯前打卡";
                 break;
             }
@@ -490,6 +492,7 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
     setState(() {});
     Navigator.of(context).pop();
   }
+
 // 时间转换函数
   String _convertTimeFormat(String time) {
     try {
@@ -834,45 +837,46 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
           for (int i = 0; i < 4; i++)
             Expanded(
               child: clockRecordStatus[i] == 1
-                  ?Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    ['上班打卡', '飯前打卡', '飯後打卡', '下班打卡'][i],
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: 8.0),
-                  clockPhotos[i].isNotEmpty
-                      ? Image.memory(
-                          clockPhotos[i][0],
-                          width: 60.w,
-                          height: 60.w,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Image.asset(
-                              Assets.images404,
-                              width: 60.w,
-                              height: 60.w,
-                            );
-                          },
-                        )
-                      : Image.asset(
-                          Assets.images404,
-                          width: 60.w,
-                          height: 60.w,
-                        ),
-                  GestureDetector(
-                    onTap: () => addPhotos(),
-                    child: const Row(
+                  ? Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text("附加相片", style: TextStyle(color: Colors.black)),
-                        Icon(Icons.add_circle_sharp,
-                            color: Colors.grey, size: 20),
-                      ],
-                    ),
-                  )
-                ]
-              ): Container(),
+                          Text(
+                            ['上班打卡', '飯前打卡', '飯後打卡', '下班打卡'][i],
+                            textAlign: TextAlign.center,
+                          ),
+                          SizedBox(height: 8.0),
+                          clockPhotos[i].isNotEmpty
+                              ? Image.memory(
+                                  clockPhotos[i][0],
+                                  width: 60.w,
+                                  height: 60.w,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Image.asset(
+                                      Assets.images404,
+                                      width: 60.w,
+                                      height: 60.w,
+                                    );
+                                  },
+                                )
+                              : Image.asset(
+                                  Assets.images404,
+                                  width: 60.w,
+                                  height: 60.w,
+                                ),
+                          GestureDetector(
+                            onTap: () => addPhotos(),
+                            child: const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text("附加相片",
+                                    style: TextStyle(color: Colors.black)),
+                                Icon(Icons.add_circle_sharp,
+                                    color: Colors.grey, size: 20),
+                              ],
+                            ),
+                          )
+                        ])
+                  : Container(),
             ),
         ],
       ),
@@ -888,16 +892,9 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
   }
 
   void clockIn(BuildContext context) {
-    if (clock_in_status == 1) {
-      Navigator.pushNamed(
-        context,
-        PhotosClockInView.routeName,
-        arguments: {'clockType': clockTypeForPhoto},
-      ).then((_) {
-        // 当返回到当前页面时刷新数据
-        _refreshData();
-      });
-    } else if (clock_in_status == 2) {
+    print(clock_in_status);
+
+    if (photo_clock_status == 0) {
       showDialog(
         context: context,
         builder: (context) {
@@ -915,11 +912,17 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
           );
         },
       );
+      return;
+    }
+    if (clock_in_status == 1) {
       Navigator.pushNamed(
         context,
         PhotosClockInView.routeName,
         arguments: {'clockType': clockTypeForPhoto},
-      );
+      ).then((_) {
+        // 当返回到当前页面时刷新数据
+        _refreshData();
+      });
     } else if (clock_in_status == 0) {
       showDialog(
         context: context,
