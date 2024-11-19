@@ -548,35 +548,6 @@ class _ProductTakeStockViewState extends State<ProductTakeStockView> {
                                         int stockQuantity =
                                             productList[index].stockQuantity;
 
-                                        if (quantity > stockQuantity) {
-                                          // 超出库存数量，显示提示
-                                          showDialog(
-                                            context: context,
-                                            builder: (BuildContext context) {
-                                              return AlertDialog(
-                                                title: Text('通知'),
-                                                content:
-                                                    Text('輸入的數量超過庫存數量，請重新輸入！'),
-                                                actions: [
-                                                  TextButton(
-                                                    onPressed: () {
-                                                      Navigator.of(context)
-                                                          .pop();
-                                                      // 将输入框重置为库存数量
-                                                      countControllers[index]
-                                                              .text =
-                                                          stockQuantity
-                                                              .toString();
-                                                    },
-                                                    child: Text('確定'),
-                                                  ),
-                                                ],
-                                              );
-                                            },
-                                          );
-                                          return;
-                                        }
-
                                         double price =
                                             productList[index].price; // 使用商品的价格
                                         double totalPrice = quantity * price;

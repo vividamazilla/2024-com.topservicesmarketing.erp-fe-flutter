@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:tsm/tools.dart';
+import 'package:tsm/views/home_view.dart';
 import 'package:tsm/views/sign_login/sign_login_view.dart';
 import 'package:tsm/common/LoginPrefs.dart';
-import 'package:tsm/widgets/bottom_navigation_bar.dart'; // 确保你的导航栏小部件正确导入
+import 'package:tsm/utils/auth_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized(); // 确保 Flutter 绑定已初始化
@@ -10,22 +11,25 @@ void main() async {
 
   String value = await LoginPrefs.init();
 
+  String initialRoute = SignLoginView.routeName; // 默认未登录路由
+
   if ('ok' == value) {
-    runApp(const MyApp());
-  } else {
-    // 处理未登录状态的情况，比如跳转到登录页面
-    runApp(const MyApp()); // 可以根据需要选择是否跳转
+    initialRoute = HomeView.routeName; // 已登录跳转到 Home
   }
+
+  runApp(MyApp(initialRoute: initialRoute)); // 传递路由名称
 }
 
+
 class MyApp extends StatelessWidget {
-  const MyApp({Key? key}) : super(key: key);
+  final String initialRoute;
+
+  const MyApp({Key? key, required this.initialRoute}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    //ScreenUtil.initialize(standardWidth: 375, standardHeight: 812);
-
     return MaterialApp(
+      initialRoute: initialRoute, // 使用传递的路由名称
       builder: BotToastInit(),
       navigatorObservers: [
         BotToastNavigatorObserver(),
@@ -44,7 +48,6 @@ class MyApp extends StatelessWidget {
       ],
       navigatorKey: AppUtils.navigatorKey,
       routes: AppRoute.routes,
-      initialRoute: SignLoginView.routeName,
       debugShowCheckedModeBanner: false, // 手动关闭调试标识
       theme: ThemeData(
         visualDensity: VisualDensity.adaptivePlatformDensity,

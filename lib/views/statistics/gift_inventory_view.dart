@@ -396,62 +396,20 @@ class _GiftInventoryViewState extends State<GiftInventoryView> {
                                         int quantity = int.tryParse(value) ?? 0;
                                         int stockQuantity = productList[index]
                                             .stockQuantity; // 使用商品的库存数量
-                                        if (quantity > stockQuantity) {
-                                          // 超出库存数量，显示提示
-                                          showDialog(
-                                            context: context,
-                                            builder: (BuildContext context) {
-                                              return AlertDialog(
-                                                title: Text('通知'),
-                                                content:
-                                                    Text('輸入的數量超過庫存數量，請重新輸入！'),
-                                                actions: [
-                                                  TextButton(
-                                                    onPressed: () {
-                                                      Navigator.of(context)
-                                                          .pop();
-                                                      // 将输入框重置为库存数量
-                                                      countControllers[index]
-                                                              .text =
-                                                          stockQuantity
-                                                              .toString();
-                                                    },
-                                                    child: Text('確定'),
-                                                  ),
-                                                ],
-                                              );
-                                            },
-                                          );
-                                          return;
-                                        }
+
                                         double totalPrice = stockQuantity
                                                 .toDouble() -
                                             quantity
                                                 .toDouble(); // 将 int 转换为 double
 
-                                        if (totalPrice < 0) {
-                                          // 如果总价小于0，恢复之前的数量，并弹出提示框
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                                content: Text('輸入的數量超過庫存數量')),
-                                          );
-                                          setState(() {
-                                            countControllers[index]
-                                                .text = (int.tryParse(
-                                                        countControllers[index]
-                                                            .text) ??
-                                                    0)
-                                                .toString();
-                                          });
-                                        } else {
+
                                           // 否则，更新总价
                                           setState(() {
                                             totalControllers[index].text =
                                                 totalPrice.toStringAsFixed(0);
                                           });
                                         }
-                                      },
+
                                     ),
                                   ),
                                 ],

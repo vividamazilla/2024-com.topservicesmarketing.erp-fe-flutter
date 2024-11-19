@@ -28,7 +28,7 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
   String userIdentifier = '加載中...';
   List<CampaignGift> productList = [];
   String? selectedValue;
-
+  TextEditingController giftQuantityController = TextEditingController();
   Duration selectedDuration = const Duration(); // 用于存储选择的时间
   String giftQuantity = '';
   String? Giveaway;
@@ -40,9 +40,20 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
   @override
   void initState() {
     super.initState();
+    giftQuantityController.addListener(() {
+      setState(() {
+        giftQuantity = giftQuantityController.text;
+      });
+    });
     fetchGetUser();
     fetchStoredAddresses();
     fetchProducts();
+  }
+
+  @override
+  void dispose() {
+    giftQuantityController.dispose();
+    super.dispose();
   }
 
   Future<void> fetchGetUser() async {
@@ -188,7 +199,7 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
       return;
     }
 
-    if (giftQuantity == 0) {
+    if (giftQuantity == '0') {
       showDialog(
         context: context,
         builder: (context) {
@@ -248,7 +259,6 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
         ),
       );
       if (uploadResponse != null && uploadResponse.statusCode == 200) {
-        Navigator.of(context).pop();
         var jsonResponse = uploadResponse.data;
 
         if (jsonResponse != null && jsonResponse['reference'] != null) {
@@ -288,6 +298,7 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
           );
 
           if (formResponse != null && formResponse.statusCode == 200) {
+            Navigator.of(context).pop();
             showDialog(
               context: context,
               builder: (context) {
@@ -298,6 +309,7 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
                     TextButton(
                       onPressed: () {
                         Navigator.of(context).pop();
+                        clearFormData();
                       },
                       child: Text('確定'),
                     ),
@@ -305,6 +317,7 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
                 );
               },
             );
+
           } else {
             ToastUtil.showBottomToast("系统错误");
             print('表单提交失败：${formResponse?.statusCode}');
@@ -319,6 +332,15 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
     } catch (e) {
       print('请求失败: $e');
     }
+  }
+
+  void clearFormData() {
+    setState(() {
+      selectedImage = null;
+      selectedDuration = Duration.zero;
+      giftQuantityController.text = '';
+      selectedValue = null;
+    });
   }
 
   @override
@@ -438,7 +460,7 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
           SizedBox(height: 16.w),
           buildTextField(S.current.Number_of_pieces, (value) {
             giftQuantity = value;
-          }),
+          }, giftQuantityController),
           buildDropdown(S.current.Giveaway, productList, selectedValue,
               (value) {
             setState(() {
@@ -515,21 +537,22 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
     );
   }
 
-  Widget buildTextField(String label, ValueChanged<String> onChanged) {
+  Widget buildTextField(String label, ValueChanged<String> onChanged, TextEditingController controller) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(label),
         SizedBox(
-          width: 100.w,
+          width: 100, // 假设 100 是屏幕宽度的百分比
           child: TextField(
+            controller: controller,
             textAlign: TextAlign.end,
             style: TextStyle(
               color: Colors.grey, // 设置输入文字的颜色
-              fontSize: 16.sp, // 可以根据需要设置字体大小
+              fontSize: 16, // 可以根据需要设置字体大小
             ),
             decoration: InputDecoration(
-              hintText: S.current.Please_fill_in,
+              hintText: '请输入',
               border: InputBorder.none,
               hintStyle: TextStyle(
                 color: Colors.grey, // 提示文本的颜色
@@ -541,7 +564,6 @@ class _UploadGoodsViewState extends State<UploadGoodsView> {
       ],
     );
   }
-
   Widget buildUploadPicWidget() {
     return Container(
       padding:
