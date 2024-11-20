@@ -56,8 +56,7 @@ class BaseRequest {
   void interceptor() {
     dio.interceptors.add(
       InterceptorsWrapper(
-        onRequest:
-            (RequestOptions options, RequestInterceptorHandler handler) async {
+        onRequest: (RequestOptions options, RequestInterceptorHandler handler) async {
           await updateAuthorizationHeader();
           logRequest(options);
           handler.next(options);
@@ -65,8 +64,7 @@ class BaseRequest {
             ToastUtil.showCustomLoadingToast(seconds: 20, clickClose: false);
           }
         },
-        onResponse:
-            (Response response, ResponseInterceptorHandler handler) async {
+        onResponse: (Response response, ResponseInterceptorHandler handler) async {
           logResponse(response);
           handler.next(response);
           ToastUtil.closeLoading();
@@ -124,6 +122,8 @@ class BaseRequest {
     debugPrint("response = ${e.response}");
   }
 
+
+
   Future<Response?> toGet(
     url, {
     Map<String, dynamic>? parameters,
@@ -140,17 +140,20 @@ class BaseRequest {
       );
     } catch (e) {
       debugPrint("=========jsonDecode 错误$e");
+      if (e is DioError && e.response != null) {
+        response = e.response; // 设置响应对象
+      }
     }
     return response;
   }
 
   Future<Response?> toPost(
-    url, {
-    data,
-    Map<String, dynamic>? parameters,
-    Options? options,
-    bool isShowLoading = false,
-  }) async {
+      url, {
+        data,
+        Map<String, dynamic>? parameters,
+        Options? options,
+        bool isShowLoading = false,
+      }) async {
     this.isShowLoading = isShowLoading;
     await updateAuthorizationHeader(); // 更新请求头
     try {
@@ -162,6 +165,9 @@ class BaseRequest {
       );
     } catch (e) {
       debugPrint("=======post错误========================>$e");
+      if (e is DioError && e.response != null) {
+        response = e.response; // 设置响应对象
+      }
     }
     return response;
   }
@@ -184,6 +190,9 @@ class BaseRequest {
       );
     } catch (e) {
       debugPrint("=======put =======error================>$e");
+      if (e is DioError && e.response != null) {
+        response = e.response; // 设置响应对象
+      }
     }
     return response;
   }

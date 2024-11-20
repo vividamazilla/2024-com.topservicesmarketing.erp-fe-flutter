@@ -12,6 +12,7 @@ import 'package:tsm/views/sign_login/my_page_view.dart';
 import 'package:tsm/views/sign_login/profile_view.dart';
 import 'package:tsm/views/sign_login/sign_login_view.dart';
 import 'package:tsm/views/statistics/gift_inventory_view.dart';
+import 'package:tsm/views/statistics/messages_view.dart';
 import 'package:tsm/views/statistics/product_take_stock_view.dart';
 import 'package:tsm/views/statistics/statistics_view.dart';
 import 'package:tsm/views/statistics/take_stock_view.dart';
@@ -38,6 +39,8 @@ class AppRoute extends NavigatorObserver {
     ProfileView.routeName: (ctx) => const ProfileView(),
     UploadPhotosRecordView.routeName: (ctx) => const UploadPhotosRecordView(),
     ChangePasswordView.routeName: (ctx) => const ChangePasswordView(),
+    MessagesView.routeName: (ctx) => const MessagesView(),
+
 
 // LoginView.routeName: (ctx) => LoginView(email: routerArguments(ctx, "email")),
   };

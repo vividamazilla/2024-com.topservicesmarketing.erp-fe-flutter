@@ -10,6 +10,7 @@ import 'package:tsm/views/sales_product/product_catalog_view.dart';
 import 'package:tsm/views/sales_product/sales_product_list_view.dart';
 import 'package:tsm/views/sales_product/upload_goods_view.dart';
 import 'package:tsm/views/sign_login/my_page_view.dart';
+import 'package:tsm/views/statistics/messages_view.dart';
 import 'package:tsm/views/statistics/statistics_view.dart';
 import 'package:tsm/views/statistics/take_stock_view.dart';
 import 'package:http/http.dart' as http;
@@ -66,10 +67,37 @@ class _HomeViewState extends State<HomeView> {
   void initState() {
     super.initState();
     fetchStoredAddresses(); // 初始化时获取数据
-    fetchCampaignPhotos();
+    //fetchCampaignPhotos();
     fetchProducts();
     _getCurrentLocation();
     _initializeLocation();
+    _loadLocalImages();
+  }
+
+  Future<void> _loadLocalImages() async {
+    // 定义本地图片资源路径
+    List<String> localImagePaths = [
+      'assets/images/image_1.jpg',
+      'assets/images/image_2.jpg',
+      'assets/images/image_3.jpg',
+      'assets/images/image_4.jpg',
+    ];
+
+    for (var imagePath in localImagePaths) {
+      try {
+        final ByteData? data = await rootBundle.load(imagePath);
+        if (data != null) {
+          final Uint8List bytes = data.buffer.asUint8List();
+          swiperList.add(bytes);
+        } else {
+          print('Failed to load image: $imagePath');
+        }
+      } catch (e) {
+        print('Error loading image: $imagePath - $e');
+      }
+    }
+
+    setState(() {});
   }
 
   Future<void> _getCurrentLocation() async {
@@ -335,7 +363,7 @@ class _HomeViewState extends State<HomeView> {
             ),
           ),
           ProductCatalogView(),
-          MyPageView(),
+          MessagesView(),
           MyPageView(),
           // 根据你的实际需求添加更多页面
         ],

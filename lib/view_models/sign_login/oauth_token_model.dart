@@ -2,6 +2,7 @@ import 'package:tsm/common/public_keys.dart';
 import 'package:tsm/tools.dart';
 import 'package:tsm/utils/http/base_request.dart';
 import 'package:tsm/utils/toast_util.dart';
+import 'package:dio/dio.dart';
 
 class OauthTokenRequest {
   static Future<OauthTokenModel?> oauthToken(
@@ -24,23 +25,32 @@ class OauthTokenRequest {
         isShowLoading: isShowLoading,
       );
 
-      if (res?.statusCode == 200) {
-        OauthTokenModel otm = OauthTokenModel.fromJson(res?.data);
-        Map<String, String> currLoginUser = {
-          "username": username,
-          "password": password,
-        };
-        bool? spRes =
-        await SpUtil.putObject(PublicKeys.currLoginUser, currLoginUser);
-        debugPrint("spRes-------------------->$spRes");
+      print('statusCode: ${res?.statusCode}');
 
-        // AppUtils.getContext().read<NavViewModel>().userLogin(otm, jumpHomePage: jumpHomePage);
-        // ToastUtil.showBottomToast("Login Success");
-        return otm;
-      } else if (res?.statusCode == 400) {
-        ToastUtil.showBottomToast(res?.data["error"] == "invalid_grant"
-            ? "用戶ID或密碼不正確"
-            : res?.data["error"]);
+      if (res != null) {
+        if (res.statusCode == 200) {
+          OauthTokenModel otm = OauthTokenModel.fromJson(res.data);
+          Map<String, String> currLoginUser = {
+            "username": username,
+            "password": password,
+          };
+          bool? spRes = await SpUtil.putObject(PublicKeys.currLoginUser, currLoginUser);
+          debugPrint("spRes-------------------->$spRes");
+
+          // AppUtils.getContext().read<NavViewModel>().userLogin(otm, jumpHomePage: jumpHomePage);
+          // ToastUtil.showBottomToast("Login Success");
+          return otm;
+        } else if (res.statusCode == 400) {
+          ToastUtil.showBottomToast(res.data["error"] == "invalid_grant"
+              ? "用戶ID或密碼不正確"
+              : res.data["error"]);
+        } else {
+          // 处理其他状态码
+          ToastUtil.showBottomToast("登錄失敗，狀態碼: ${res.statusCode}");
+        }
+      } else {
+        // 处理 res 为 null 的情况
+        ToastUtil.showBottomToast("登錄失敗，未收到響應");
       }
     } catch (e) {
       debugPrint("Error in oauthToken: $e");
@@ -96,8 +106,10 @@ class OauthTokenRequest {
         OauthTokenModel otm = OauthTokenModel.fromJson(res?.data);
         // AppUtils.getContext().read<NavViewModel>().userLogin(otm, jumpHomePage: true);
         return otm;
-      } else {
-        ToastUtil.showBottomToast(res?.data["error"]);
+      } else if (res?.statusCode == 400) {
+        ToastUtil.showBottomToast(res?.data["error"] == "invalid_grant"
+            ? "用戶ID或密碼不正確"
+            : res?.data["error"]);
       }
     } catch (e) {
       debugPrint("Error in userLoginByCode: $e");
@@ -106,12 +118,6 @@ class OauthTokenRequest {
     return null;
   }
 }
-
-/// access_token : "a544ce59-93fd-430f-8d3e-4fcf17401b56"
-/// token_type : "bearer"
-/// refresh_token : "b65b4bd1-356c-4cf7-89e1-c3e8512333ad"
-/// expires_in : 5175937
-/// scope : "EC_MATCH_INTEGRATION"
 
 class OauthTokenModel {
   String? accessToken;
