@@ -28,8 +28,8 @@ class _SignLoginViewState extends State<SignLoginView> {
   void initState() {
     super.initState();
     // 设置初始值（可选）
-    accountC.text = "93418749";
-    passwordC.text = "123456";
+    accountC.text = "";
+    passwordC.text = "";
   }
 
   @override

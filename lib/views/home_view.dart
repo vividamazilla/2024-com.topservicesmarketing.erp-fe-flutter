@@ -402,84 +402,84 @@ class _HomeViewState extends State<HomeView> {
                 onTap: () {},
               ),
             ),
-            Container(
-              height: 127.w,
-              margin: EdgeInsets.only(top: 10.w),
-              alignment: Alignment.center,
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8.w),
-                color: Colors.white,
-              ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Positioned.fill(
-                    child: Swiper.children(
-                      controller: sc,
-                      autoplay: true,
-                      onIndexChanged: (i) =>
-                          setState(() => currSwiperIndex = i),
-                      children: swiperList.map((imageData) {
-                        // 根据类型判断并选择适合的加载方式
-                        return imageData is Uint8List
-                            ? Image.memory(
-                                imageData,
-                                fit: BoxFit.cover,
-                                width: double.infinity,
-                                height: 127.w,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return Image.asset(
-                                    'assets/images/404.jpg',
-                                    fit: BoxFit.cover,
-                                    width: double.infinity,
-                                    height: 127.w,
-                                  );
-                                },
-                              )
-                            : FadeInImage.assetNetwork(
-                                placeholder: 'assets/images/404.jpg',
-                                image: imageData,
-                                fit: BoxFit.cover,
-                                width: double.infinity,
-                                height: 127.w,
-                                imageErrorBuilder:
-                                    (context, error, stackTrace) {
-                                  return Image.asset(
-                                    'assets/images/404.jpg',
-                                    fit: BoxFit.cover,
-                                    width: double.infinity,
-                                    height: 127.w,
-                                  );
-                                },
-                              );
-                      }).toList(),
-                    ),
-                  ),
-                  Positioned(
-                    bottom: 12.w,
-                    left: 0,
-                    right: 0,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(swiperList.length, (index) {
-                        return Container(
-                          margin: EdgeInsets.symmetric(horizontal: 3.w),
-                          width: index == currSwiperIndex ? 16.w : 6.w,
-                          height: 4.w,
-                          decoration: BoxDecoration(
-                            color: index == currSwiperIndex
-                                ? Colors.black
-                                : const Color(0xff808080),
-                            borderRadius: BorderRadius.circular(13.w),
-                          ),
-                        );
-                      }),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            // Container(
+            //   height: 127.w,
+            //   margin: EdgeInsets.only(top: 10.w),
+            //   alignment: Alignment.center,
+            //   clipBehavior: Clip.antiAlias,
+            //   decoration: BoxDecoration(
+            //     borderRadius: BorderRadius.circular(8.w),
+            //     color: Colors.white,
+            //   ),
+              // child: Stack(
+              //   alignment: Alignment.center,
+              //   children: [
+              //     Positioned.fill(
+              //       child: Swiper.children(
+              //         controller: sc,
+              //         autoplay: true,
+              //         onIndexChanged: (i) =>
+              //             setState(() => currSwiperIndex = i),
+              //         children: swiperList.map((imageData) {
+              //           // 根据类型判断并选择适合的加载方式
+              //           return imageData is Uint8List
+              //               ? Image.memory(
+              //                   imageData,
+              //                   fit: BoxFit.cover,
+              //                   width: double.infinity,
+              //                   height: 127.w,
+              //                   errorBuilder: (context, error, stackTrace) {
+              //                     return Image.asset(
+              //                       'assets/images/404.jpg',
+              //                       fit: BoxFit.cover,
+              //                       width: double.infinity,
+              //                       height: 127.w,
+              //                     );
+              //                   },
+              //                 )
+              //               : FadeInImage.assetNetwork(
+              //                   placeholder: 'assets/images/404.jpg',
+              //                   image: imageData,
+              //                   fit: BoxFit.cover,
+              //                   width: double.infinity,
+              //                   height: 127.w,
+              //                   imageErrorBuilder:
+              //                       (context, error, stackTrace) {
+              //                     return Image.asset(
+              //                       'assets/images/404.jpg',
+              //                       fit: BoxFit.cover,
+              //                       width: double.infinity,
+              //                       height: 127.w,
+              //                     );
+              //                   },
+              //                 );
+              //         }).toList(),
+              //       ),
+              //     ),
+              //     Positioned(
+              //       bottom: 12.w,
+              //       left: 0,
+              //       right: 0,
+              //       child: Row(
+              //         mainAxisAlignment: MainAxisAlignment.center,
+              //         children: List.generate(swiperList.length, (index) {
+              //           return Container(
+              //             margin: EdgeInsets.symmetric(horizontal: 3.w),
+              //             width: index == currSwiperIndex ? 16.w : 6.w,
+              //             height: 4.w,
+              //             decoration: BoxDecoration(
+              //               color: index == currSwiperIndex
+              //                   ? Colors.black
+              //                   : const Color(0xff808080),
+              //               borderRadius: BorderRadius.circular(13.w),
+              //             ),
+              //           );
+              //         }),
+              //       ),
+              //     ),
+              //   ],
+              // ),
+            // ),
             Container(
               margin: EdgeInsets.symmetric(vertical: 12.w),
               padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 9.w),

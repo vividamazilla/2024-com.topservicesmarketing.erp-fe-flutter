@@ -30,6 +30,7 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
   String userName = '';
   String clockWord = "上班打卡";
   String userIdentifier = '';
+  String dutyDate = '';
   String dutyTimeFrom = '';
   String dutyTimeTil = '';
   String tips = '';
@@ -262,18 +263,18 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
         userIdentifier = data['identifier'] ?? '';
 
         // 获取并转换上班和下班时间
-        dutyTimeFrom = data['dutyTimeFrom'] ?? '';
-        dutyTimeTil = data['dutyTimeTil'] ?? '';
-
-        // 将时间转换为更易读的格式
-        clockInTime =
-            "上班時間 ${_convertTimeFormat(dutyTimeFrom)} - ${_convertTimeFormat(dutyTimeTil)}";
-
-        // 更新 clockList
-        clockList = [
-          ClockInItem(label: "上班 ${_convertTimeFormat(dutyTimeFrom)}"),
-          ClockInItem(label: "下班 ${_convertTimeFormat(dutyTimeTil)}"),
-        ];
+        // dutyTimeFrom = data['dutyTimeFrom'] ?? '';
+        // dutyTimeTil = data['dutyTimeTil'] ?? '';
+        //
+        // // 将时间转换为更易读的格式
+        // clockInTime =
+        //     "上班時間 ${_convertTimeFormat(dutyTimeFrom)} - ${_convertTimeFormat(dutyTimeTil)}";
+        //
+        // // 更新 clockList
+        // clockList = [
+        //   ClockInItem(label: "上班 ${_convertTimeFormat(dutyTimeFrom)}"),
+        //   ClockInItem(label: "下班 ${_convertTimeFormat(dutyTimeTil)}"),
+        // ];
       });
     } else {
       setState(() {
@@ -293,8 +294,15 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
 
       setState(() {
         // 获取并转换上班和下班时间
+        dutyDate = DateFormat("yyyy-MM-dd").format(new DateTime.fromMillisecondsSinceEpoch(data2['dutyDate']));
+        dutyDate = "上班日期 $dutyDate";
         dutyTimeFrom = data2['dutyTimeFrom'] ?? '';
         dutyTimeTil = data2['dutyTimeTil'] ?? '';
+        print('======================================================');
+        print('data2[dutyDate]:$dutyDate');
+        print('data2[dutyTimeFrom]:$dutyTimeFrom');
+        print('data2[dutyTimeTil]:$dutyTimeTil');
+        print('======================================================');
 
         // 将时间转换为更易读的格式
         clockInTime =
@@ -527,7 +535,7 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
     } catch (e) {
       // 处理异常
       print('時間格式轉換錯誤: $e');
-      return '時間格式錯誤';
+      return time;
     }
   }
 
@@ -626,6 +634,15 @@ class _ClockInViewState extends State<ClockInView> with WidgetsBindingObserver {
       padding: EdgeInsets.only(left: 16.w, right: 16.w),
       child: Column(
         children: [
+          Row(
+            children: [
+              Icon(Icons.access_time_outlined,
+                  color: const Color(0xffFFE351), size: 16.w),
+              SizedBox(width: 4.w),
+              Text(dutyDate,
+                  style: const TextStyle(color: Color(0xff626B74))),
+            ],
+          ),
           Row(
             children: [
               Icon(Icons.access_time_outlined,

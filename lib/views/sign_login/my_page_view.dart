@@ -215,7 +215,7 @@ class _MyPageViewState extends State<MyPageView> {
                 title: const Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('退齣登録'),
+                    Text('退出登録'),
                     Icon(Icons.arrow_forward_ios, size: 16), // 右箭头图标
                   ],
                 ),
