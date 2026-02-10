@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:dio/adapter.dart';
+import 'package:dio/src/adapter.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../common/public_keys.dart';
@@ -18,16 +18,17 @@ class BaseRequest {
     dio = Dio(
       BaseOptions(
         baseUrl: PublicKeys.baseUrl,
-        connectTimeout: 20000,
-        receiveTimeout: 20000,
+        connectTimeout: Duration(seconds: 20),
+        receiveTimeout: Duration(seconds: 20),
       ),
     );
 
-    (dio.httpClientAdapter as DefaultHttpClientAdapter).onHttpClientCreate =
-        (client) {
-      client.badCertificateCallback = (cert, host, port) => true;
-      return null;
-    };
+    // (dio.httpClientAdapter as DefaultHttpClientAdapter).onHttpClientCreate =
+    //     (client) {
+    //   client.badCertificateCallback = (cert, host, port) => true;
+    //   return null;
+    // };
+
     interceptor();
   }
 

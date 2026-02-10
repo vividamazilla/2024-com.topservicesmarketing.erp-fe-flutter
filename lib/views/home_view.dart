@@ -548,29 +548,46 @@ class _HomeViewState extends State<HomeView> {
         children: [
           FlutterMap(
             options: MapOptions(
-              center: _mapCenter ?? LatLng(0, 0), // 初始值可能为 (0,0)
-              zoom: _zoomLevel,
+              initialCenter: _mapCenter ?? LatLng(0, 0), // 初始值可能为 (0,0)
+              initialZoom: _zoomLevel,
             ),
             mapController: _mapController,
             children: [
               TileLayer(
-                urlTemplate:
-                    "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
-                subdomains: ['a', 'b', 'c'],
+                urlTemplate: "https://mt3.google.com/vt/v=w2.97&z={z}&x={x}&y={y}", // "https://tile.openstreetmap.org/hot/{z}/{x}/{y}.png",
+                userAgentPackageName: "com.topservicesmarketing.erp",
+                // subdomains: ['a', 'b', 'c'],
               ),
-              if (_mapCenter != null)
-                MarkerLayer(
-                  markers: [
-                    Marker(
-                      point: _mapCenter!,
-                      builder: (context) => const Icon(
-                        Icons.location_pin,
-                        size: 30,
-                        color: Colors.red,
-                      ),
-                    ),
-                  ],
-                ),
+              if (_mapCenter != null) CircleLayer(
+                circles: [
+                  CircleMarker(
+                    point: _mapCenter!,
+                    color: Colors.red,
+                    radius: 6,
+                    useRadiusInMeter: false,
+                    borderStrokeWidth: 0,
+                    borderColor: Colors.red,
+                  ),
+                  // Marker(
+                  //   point: _mapCenter!,
+                  //   width: 30,
+                  //   height: 30,
+                  //   child: (context) => const Icon(
+                  //     Icons.location_pin,
+                  //     size: 30,
+                  //     color: Colors.red,
+                  //   ),
+                  // ),
+                ],
+              ),
+              // RichAttributionWidget( // Include a stylish prebuilt attribution widget that meets all requirments
+              //   attributions: [
+              //     TextSourceAttribution(
+              //       'OpenStreetMap contributors',
+              //       onTap: () => launchUrl(Uri.parse('https://openstreetmap.org/copyright')),
+              //     ),
+              //   ],
+              // ),
             ],
           ),
           // 放大、缩小、回到当前位置的按钮

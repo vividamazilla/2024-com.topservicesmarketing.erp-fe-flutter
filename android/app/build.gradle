@@ -58,7 +58,7 @@ android {
     }
 
     defaultConfig {
-        applicationId 'com.example.tsm'
+        applicationId 'com.topservicesmarketing.erp'
         minSdkVersion flutter.minSdkVersion
         targetSdkVersion flutterTargetSdkVersion.toInteger()
         versionCode flutterVersionCode.toInteger()
